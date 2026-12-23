@@ -1,0 +1,9 @@
+**/build
+**/runs/
+*.jar
+.claude
+.gradle
+.idea
+.kotlin
+AGENTS.md
+CLAUDE.md
