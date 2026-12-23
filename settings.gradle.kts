@@ -44,3 +44,4 @@ rootProject.name = "AstraOrders"
 include(":modules:core")
 include(":modules:core-bukkit")
 include(":modules:data:dao")
+include(":modules:data:exposed")
