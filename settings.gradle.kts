@@ -41,3 +41,5 @@ dependencyResolutionManagement {
 }
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "AstraOrders"
+include(":modules:core")
+include(":modules:core-bukkit")
