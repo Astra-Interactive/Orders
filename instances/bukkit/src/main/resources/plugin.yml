@@ -1,0 +1,30 @@
+main: '${main}'
+prefix: '${prefix}'
+description: '${description}'
+name: '${name}'
+version: '${version}'
+authors: [ "${authors}" ]
+author: "${author}"
+website: "${url}"
+api-version: 1.21.7
+softdepend: [ Vault, Essentials, PlaceholderAPI ]
+libraries: ${libraries}
+permissions:
+  astra_orders.use:
+    description: Opens the orders and the storage
+    default: true
+  astra_orders.create:
+    description: Places orders
+    default: true
+  astra_orders.deliver:
+    description: Delivers items for orders
+    default: true
+  astra_orders.broadcast:
+    description: Receives a message about every new order
+    default: true
+  astra_orders.admin:
+    description: Closes orders and resolves unfinished operations
+    default: op
+  astra_orders.reload:
+    description: Reloads the plugin
+    default: op
