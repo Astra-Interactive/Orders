@@ -17,16 +17,26 @@ internal class ReloadLiteralArgumentBuilder(
 ) {
     private val translation by translationKrate
 
+    private fun LiteralArgumentBuilder<Any>.runsReload() {
+        with(multiplatformCommand) {
+            runs(commandExceptionHandler::onFailure) { ctx ->
+                ctx.requirePermission(PluginPermission.Reload)
+                ctx.getSender().sendMessage(translation.reload.started)
+                lifecyclePlugin.onReload()
+                ctx.getSender().sendMessage(translation.reload.completed)
+            }
+        }
+    }
+
+    fun appendTo(parent: LiteralArgumentBuilder<Any>) {
+        with(multiplatformCommand) {
+            parent.literal("reload") { runsReload() }
+        }
+    }
+
     fun create(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
-            command("aordersreload") {
-                runs(commandExceptionHandler::onFailure) { ctx ->
-                    ctx.requirePermission(PluginPermission.Reload)
-                    ctx.getSender().sendMessage(translation.reload.started)
-                    lifecyclePlugin.onReload()
-                    ctx.getSender().sendMessage(translation.reload.completed)
-                }
-            }
+            command("aordersreload") { runsReload() }
         }
     }
 }

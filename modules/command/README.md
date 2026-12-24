@@ -1,1 +1,1 @@
-Registers the /orders command with its player and admin subcommands and the /aordersreload command.
+Registers the /orders command with its player, admin and reload subcommands and the /aordersreload command.

@@ -42,7 +42,8 @@ customer in a storage without a time limit.
 | `/orders admin complete <id> [record_only]`  | Finish an operation                          | `astra_orders.admin`  |
 | `/orders admin return <id> [record_only]`    | Undo an operation                            | `astra_orders.admin`  |
 | `/orders admin close <order>`                | Close an order and refund the customer       | `astra_orders.admin`  |
-| `/aordersreload`                             | Reload config, translations and database     | `astra_orders.reload` |
+| `/orders reload`                             | Reload config, translations and database     | `astra_orders.reload` |
+| `/aordersreload`                             | The same as `/orders reload`                 | `astra_orders.reload` |
 
 `record_only` closes the operation in the journal without moving money or items. Use it when the transfer
 had already happened before the interruption.
