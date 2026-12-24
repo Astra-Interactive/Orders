@@ -24,7 +24,7 @@ internal class CompletedOrderCounter(
     private val ioScope: CoroutineScope
 ) : CompletedOrderCounts,
     Lifecycle,
-    Logger by JUtiltLogger("AstraOrders-CompletedOrderCounter").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraOrders-CompletedOrderCounter") {
     private val counts = MutableStateFlow<Map<UUID, Int>>(emptyMap())
     private var job: Job? = null
 

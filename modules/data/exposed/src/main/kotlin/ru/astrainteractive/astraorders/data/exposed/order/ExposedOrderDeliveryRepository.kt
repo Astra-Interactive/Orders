@@ -33,7 +33,7 @@ internal class ExposedOrderDeliveryRepository(
     private val dispatchers: KotlinDispatchers,
     private val mutex: Mutex
 ) : OrderDeliveryRepository,
-    Logger by JUtiltLogger("AstraOrders-ExposedOrderDeliveryRepository").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraOrders-ExposedOrderDeliveryRepository") {
     private suspend fun <T> query(tag: String, statement: JdbcTransaction.() -> T): Result<T> {
         return try {
             val value = mutex.withLock {

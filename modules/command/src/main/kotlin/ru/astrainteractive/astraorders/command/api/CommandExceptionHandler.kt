@@ -16,7 +16,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 internal class CommandExceptionHandler(
     private val multiplatformCommand: MultiplatformCommand,
     translationKrate: CachedKrate<PluginTranslation>
-) : Logger by JUtiltLogger("AstraOrders-CommandExceptionHandler").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-CommandExceptionHandler") {
     private val translation by translationKrate
 
     private fun toMessage(throwable: Throwable): LocalizableComponent {

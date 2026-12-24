@@ -27,7 +27,7 @@ internal class ExposedStoredItemRepository(
     private val dispatchers: KotlinDispatchers,
     private val mutex: Mutex
 ) : StoredItemRepository,
-    Logger by JUtiltLogger("AstraOrders-ExposedStoredItemRepository").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraOrders-ExposedStoredItemRepository") {
     private suspend fun <T> query(tag: String, statement: JdbcTransaction.() -> T): Result<T> {
         return try {
             val value = mutex.withLock {

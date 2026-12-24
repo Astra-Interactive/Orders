@@ -14,7 +14,7 @@ import ru.astrainteractive.klibs.mikro.core.util.tryCast
 internal class ExpireRemovedServerOrdersUseCase(
     private val orderRepository: OrderRepository,
     configKrate: CachedKrate<PluginConfig>
-) : Logger by JUtiltLogger("AstraOrders-ExpireRemovedServerOrdersUseCase").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-ExpireRemovedServerOrdersUseCase") {
     private val config by configKrate
 
     suspend operator fun invoke(latestOrders: List<Order>) {

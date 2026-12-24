@@ -8,7 +8,7 @@ import kotlin.time.Clock
 internal class DisputedOperationWarmUp(
     private val disputedOperationRepository: DisputedOperationRepository,
     clock: Clock
-) : Logger by JUtiltLogger("AstraOrders-DisputedOperationWarmUp").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-DisputedOperationWarmUp") {
     private val startedAt = clock.now()
 
     suspend fun warmUp() {

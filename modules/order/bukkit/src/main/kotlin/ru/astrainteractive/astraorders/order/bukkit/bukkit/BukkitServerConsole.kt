@@ -9,7 +9,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class BukkitServerConsole(
     private val dispatchers: KotlinDispatchers
-) : ServerConsole, Logger by JUtiltLogger("AstraOrders-BukkitServerConsole").withoutParentHandlers() {
+) : ServerConsole, Logger by JUtiltLogger("AstraOrders-BukkitServerConsole") {
     private fun dispatch(command: String) {
         runCatching { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command) }
             .onFailure { t -> error(t) { "#dispatch the command failed: $command" } }

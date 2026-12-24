@@ -16,7 +16,7 @@ internal class RenewServerOrderUseCase(
     private val itemCatalog: ItemCatalog,
     private val orderEventPublisher: OrderEventPublisher,
     private val clock: Clock
-) : Logger by JUtiltLogger("AstraOrders-RenewServerOrderUseCase").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-RenewServerOrderUseCase") {
     suspend operator fun invoke(serverOrder: PluginConfig.ServerOrder) {
         if (itemCatalog.findItem(ItemKey(serverOrder.item)) == null) {
             warn { "#invoke server order ${serverOrder.id} needs an unknown item ${serverOrder.item}" }

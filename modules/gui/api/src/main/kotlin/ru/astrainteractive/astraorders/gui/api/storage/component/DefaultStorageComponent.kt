@@ -22,7 +22,7 @@ internal class DefaultStorageComponent(
     private val playerActionComponent: PlayerActionComponent
 ) : StorageComponent,
     CoroutineFeature by CoroutineFeature.IO.withTimings(),
-    Logger by JUtiltLogger("AstraOrders-StorageComponent").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraOrders-StorageComponent") {
     private val mutex = Mutex()
 
     override val model = MutableStateFlow(

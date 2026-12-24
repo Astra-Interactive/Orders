@@ -21,7 +21,7 @@ class NotifyCustomerUseCase internal constructor(
     private val orderDeliveryRepository: OrderDeliveryRepository,
     private val itemCatalog: ItemCatalog,
     translationKrate: CachedKrate<PluginTranslation>
-) : Logger by JUtiltLogger("AstraOrders-NotifyCustomerUseCase").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-NotifyCustomerUseCase") {
     private val translation by translationKrate
     private val mutex = Mutex()
 

@@ -16,7 +16,7 @@ internal class OrderExpiryTask(
     private val closeOrderUseCase: CloseOrderUseCase,
     private val refreshServerOrdersUseCase: RefreshServerOrdersUseCase,
     private val clock: Clock
-) : ServiceTask, Logger by JUtiltLogger("AstraOrders-OrderExpiryTask").withoutParentHandlers() {
+) : ServiceTask, Logger by JUtiltLogger("AstraOrders-OrderExpiryTask") {
     private suspend fun expire(order: Order) {
         closeOrderUseCase.invoke(
             orderId = order.id,

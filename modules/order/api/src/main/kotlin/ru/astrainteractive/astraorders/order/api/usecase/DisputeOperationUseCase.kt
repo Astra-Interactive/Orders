@@ -8,7 +8,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
 internal class DisputeOperationUseCase(
     private val orderOperationRepository: OrderOperationRepository
-) : Logger by JUtiltLogger("AstraOrders-DisputeOperationUseCase").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-DisputeOperationUseCase") {
     suspend operator fun invoke(operation: OrderOperation, cause: Throwable?): OrderRequestError.OperationDisputed {
         val disputed = OrderRequestError.OperationDisputed(operation.id, cause)
         error(disputed) { "#invoke the operation was interrupted: $operation" }

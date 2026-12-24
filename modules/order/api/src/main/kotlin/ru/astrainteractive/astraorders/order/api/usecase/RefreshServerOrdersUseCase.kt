@@ -17,7 +17,7 @@ class RefreshServerOrdersUseCase internal constructor(
     private val renewServerOrderUseCase: RenewServerOrderUseCase,
     private val clock: Clock,
     configKrate: CachedKrate<PluginConfig>
-) : Logger by JUtiltLogger("AstraOrders-RefreshServerOrdersUseCase").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-RefreshServerOrdersUseCase") {
     private val config by configKrate
 
     suspend operator fun invoke() {

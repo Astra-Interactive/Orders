@@ -28,7 +28,7 @@ internal class DefaultOrderComponent(
     orderEventPublisher: OrderEventPublisher
 ) : OrderComponent,
     CoroutineFeature by CoroutineFeature.IO.withTimings(),
-    Logger by JUtiltLogger("AstraOrders-OrderComponent").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraOrders-OrderComponent") {
     private val mutex = Mutex()
 
     override val model = MutableStateFlow<OrderComponent.Model?>(null)

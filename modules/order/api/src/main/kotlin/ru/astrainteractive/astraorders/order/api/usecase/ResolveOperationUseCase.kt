@@ -17,7 +17,7 @@ class ResolveOperationUseCase internal constructor(
     private val payPlayerUseCase: PayPlayerUseCase,
     private val finishOperationUseCase: FinishOperationUseCase,
     private val revertOperationUseCase: RevertOperationUseCase
-) : Logger by JUtiltLogger("AstraOrders-ResolveOperationUseCase").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-ResolveOperationUseCase") {
     suspend operator fun invoke(resolution: OperationResolution): Result<OrderOperation> {
         val isTransferPerformed = resolution.isTransferPerformed
         return withContext(NonCancellable) {

@@ -15,7 +15,7 @@ internal class OrderCompletionListener(
     private val orderDeliveryRepository: OrderDeliveryRepository,
     private val serverConsole: ServerConsole,
     configKrate: CachedKrate<PluginConfig>
-) : Logger by JUtiltLogger("AstraOrders-OrderCompletionListener").withoutParentHandlers() {
+) : Logger by JUtiltLogger("AstraOrders-OrderCompletionListener") {
     private val config by configKrate
 
     private fun fill(command: String, order: Order): String {

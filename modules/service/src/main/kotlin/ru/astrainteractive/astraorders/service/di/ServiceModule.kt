@@ -51,7 +51,7 @@ class ServiceModule(
     private val expiryService = IntervalService(
         interval = EXPIRY_INTERVAL,
         scope = coreModule.ioScope,
-        logger = JUtiltLogger("AstraOrders-ExpiryService").withoutParentHandlers(),
+        logger = JUtiltLogger("AstraOrders-ExpiryService"),
         task = OrderExpiryTask(
             orderRepository = dataModule.orderRepository,
             closeOrderUseCase = orderModule.closeOrderUseCase,
@@ -63,7 +63,7 @@ class ServiceModule(
     private val digestService = IntervalService(
         interval = flow { emit(coreModule.configKrate.cachedValue.digest.interval) },
         scope = coreModule.ioScope,
-        logger = JUtiltLogger("AstraOrders-DigestService").withoutParentHandlers(),
+        logger = JUtiltLogger("AstraOrders-DigestService"),
         task = orderDigestTask
     )
 

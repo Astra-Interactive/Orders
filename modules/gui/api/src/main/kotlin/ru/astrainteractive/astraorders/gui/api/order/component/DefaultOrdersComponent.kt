@@ -39,7 +39,7 @@ internal class DefaultOrdersComponent(
     private val clock: Clock
 ) : OrdersComponent,
     CoroutineFeature by CoroutineFeature.IO.withTimings(),
-    Logger by JUtiltLogger("AstraOrders-OrdersComponent").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraOrders-OrdersComponent") {
     private val refreshes = MutableStateFlow(0)
 
     override val model = MutableStateFlow(

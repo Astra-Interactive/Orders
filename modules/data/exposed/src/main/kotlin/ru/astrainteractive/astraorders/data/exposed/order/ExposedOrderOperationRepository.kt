@@ -63,7 +63,7 @@ internal class ExposedOrderOperationRepository(
     private val dispatchers: KotlinDispatchers,
     private val mutex: Mutex
 ) : OrderOperationRepository,
-    Logger by JUtiltLogger("AstraOrders-ExposedOrderOperationRepository").withoutParentHandlers() {
+    Logger by JUtiltLogger("AstraOrders-ExposedOrderOperationRepository") {
     private val unfinishedStages = listOf(OrderOperation.Stage.STARTED, OrderOperation.Stage.ITEMS_TAKEN)
 
     private suspend fun <T> query(tag: String, statement: JdbcTransaction.() -> T): Result<T> {
