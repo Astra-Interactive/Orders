@@ -25,6 +25,8 @@ data class PluginTranslation(
     val notice: Notice = Notice(),
     @SerialName("admin")
     val admin: Admin = Admin(),
+    @SerialName("reload")
+    val reload: Reload = Reload(),
     @SerialName("error")
     val error: Error = Error()
 ) {
@@ -462,14 +464,18 @@ data class PluginTranslation(
         val resolved: LocalizedText = prefixed(
             en = "&#18dbd1Operation #%id% is closed",
             ru = "&#18dbd1Операция №%id% закрыта"
-        ),
-        @SerialName("reload_started")
-        val reloadStarted: LocalizedText = prefixed(
+        )
+    )
+
+    @Serializable
+    data class Reload(
+        @SerialName("started")
+        val started: LocalizedText = prefixed(
             en = "&#dbbb18Reloading the plugin",
             ru = "&#dbbb18Перезагрузка плагина"
         ),
-        @SerialName("reload_completed")
-        val reloadCompleted: LocalizedText = prefixed(
+        @SerialName("completed")
+        val completed: LocalizedText = prefixed(
             en = "&#42f596Reload complete",
             ru = "&#42f596Перезагрузка завершена"
         )

@@ -7,6 +7,7 @@ import ru.astrainteractive.astraorders.command.order.command.AdminActionExecutor
 import ru.astrainteractive.astraorders.command.order.command.AdminLiteralArgumentBuilder
 import ru.astrainteractive.astraorders.command.order.command.OrderCommandExecutor
 import ru.astrainteractive.astraorders.command.order.command.OrderLiteralArgumentBuilder
+import ru.astrainteractive.astraorders.command.reload.command.ReloadLiteralArgumentBuilder
 import ru.astrainteractive.astraorders.core.di.CoreModule
 import ru.astrainteractive.astraorders.data.dao.order.di.OrderDataModule
 import ru.astrainteractive.astraorders.gui.api.di.GuiModule
@@ -41,20 +42,27 @@ class CommandModule(
         ioScope = coreModule.ioScope
     )
 
-    private val nodes = OrderLiteralArgumentBuilder(
+    private val orderLiteralArgumentBuilder = OrderLiteralArgumentBuilder(
         multiplatformCommand = coreModule.multiplatformCommand,
         commandExceptionHandler = commandExceptionHandler,
         executor = executor,
         adminLiteralArgumentBuilder = AdminLiteralArgumentBuilder(
             multiplatformCommand = coreModule.multiplatformCommand,
             commandExceptionHandler = commandExceptionHandler,
-            executor = executor,
-            lifecyclePlugin = coreModule.lifecyclePlugin,
-            translationKrate = coreModule.pluginTranslationKrate
+            executor = executor
         ),
         itemCatalog = platformModule.itemCatalog,
         configKrate = coreModule.configKrate
-    ).create()
+    )
+
+    private val reloadLiteralArgumentBuilder = ReloadLiteralArgumentBuilder(
+        lifecyclePlugin = coreModule.lifecyclePlugin,
+        multiplatformCommand = coreModule.multiplatformCommand,
+        commandExceptionHandler = commandExceptionHandler,
+        translationKrate = coreModule.pluginTranslationKrate
+    )
+
+    private val nodes = orderLiteralArgumentBuilder.create() + reloadLiteralArgumentBuilder.create()
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = { coreModule.commandRegistrarContext.registerWhenReady(nodes, coreModule.unconfinedScope) }
