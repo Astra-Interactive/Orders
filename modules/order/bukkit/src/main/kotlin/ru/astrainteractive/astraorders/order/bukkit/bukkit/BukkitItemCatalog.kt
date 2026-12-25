@@ -10,13 +10,13 @@ internal class BukkitItemCatalog : ItemCatalog {
     private val items: List<CatalogItem> by lazy {
         Registry.MATERIAL
             .filter { material -> material.isItem && !material.isAir }
-            .map(::createItem)
+            .map(::buildItem)
             .sortedBy(CatalogItem::englishName)
     }
 
     private val itemByKey: Map<ItemKey, CatalogItem> by lazy { items.associateBy(CatalogItem::key) }
 
-    private fun createItem(material: Material): CatalogItem {
+    private fun buildItem(material: Material): CatalogItem {
         return CatalogItem(
             key = ItemKey(material.key.toString()),
             englishName = material.key.key

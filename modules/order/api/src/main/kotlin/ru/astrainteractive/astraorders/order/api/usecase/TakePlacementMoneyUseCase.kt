@@ -9,10 +9,10 @@ internal class TakePlacementMoneyUseCase(
     private val revertOperationUseCase: RevertOperationUseCase,
     private val disputeOperationUseCase: DisputeOperationUseCase
 ) {
-    private suspend fun reject(operation: OrderOperation, refusal: OrderRequestError): Result<Unit> {
+    private suspend fun reject(operation: OrderOperation, t: OrderRequestError): Result<Unit> {
         revertOperationUseCase.invoke(operation, isItemReturned = false)
-            .onFailure { t -> return Result.failure(t) }
-        return Result.failure(refusal)
+            .onFailure { cause -> return Result.failure(cause) }
+        return Result.failure(t)
     }
 
     suspend operator fun invoke(operation: OrderOperation): Result<Unit> {

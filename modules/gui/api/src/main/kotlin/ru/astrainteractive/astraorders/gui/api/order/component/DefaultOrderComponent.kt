@@ -34,7 +34,7 @@ internal class DefaultOrderComponent(
     override val model = MutableStateFlow<OrderComponent.Model?>(null)
 
     private suspend fun load() {
-        val order = orderRepository.findOrder(orderId)
+        val order = orderRepository.loadOrder(orderId)
             .onFailure { t -> error(t) { "#load could not load order ${orderId.value}" } }
             .getOrNull()
             ?: return

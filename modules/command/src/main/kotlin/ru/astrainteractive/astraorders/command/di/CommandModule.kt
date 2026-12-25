@@ -62,9 +62,9 @@ class CommandModule(
         translationKrate = coreModule.pluginTranslationKrate
     )
 
-    private val nodes = orderLiteralArgumentBuilder.create()
+    private val nodes = orderLiteralArgumentBuilder.build()
         .onEach(reloadLiteralArgumentBuilder::appendTo)
-        .plus(reloadLiteralArgumentBuilder.create())
+        .plus(reloadLiteralArgumentBuilder.build())
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = { coreModule.commandRegistrarContext.registerWhenReady(nodes, coreModule.unconfinedScope) }

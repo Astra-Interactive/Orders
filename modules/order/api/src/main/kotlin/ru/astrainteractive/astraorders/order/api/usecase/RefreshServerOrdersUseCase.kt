@@ -30,7 +30,7 @@ class RefreshServerOrdersUseCase internal constructor(
             order.customer.tryCast<OrderCustomer.Server>()?.key?.value
         }
         config.serverOrders.orders
-            .filter { serverOrder -> ordersById[serverOrder.id].isRenewableAt(clock.now()) }
+            .filter { serverOrder -> ordersById[serverOrder.id.value].isRenewableAt(clock.now()) }
             .forEach { serverOrder -> renewServerOrderUseCase.invoke(serverOrder) }
     }
 }

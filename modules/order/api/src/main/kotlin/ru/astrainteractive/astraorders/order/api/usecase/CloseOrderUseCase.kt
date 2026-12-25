@@ -19,7 +19,7 @@ class CloseOrderUseCase internal constructor(
         closedStatus: OrderStatus,
         requester: OrderPlayer?
     ): Result<Money> {
-        val order = orderRepository.findOrder(orderId)
+        val order = orderRepository.loadOrder(orderId)
             .getOrElse { t -> return Result.failure(t) }
             ?: return Result.failure(OrderStorageError.OrderNotActive())
         val customer = order.customer

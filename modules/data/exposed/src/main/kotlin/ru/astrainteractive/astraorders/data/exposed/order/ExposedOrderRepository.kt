@@ -61,18 +61,18 @@ internal class ExposedOrderRepository(
                 }
             }
             Result.success(value)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (refusal: OrderStorageError) {
-            Result.failure(refusal)
-        } catch (throwable: Throwable) {
-            error(throwable) { "$tag: Error during execution" }
-            Result.failure(OrderStorageError.QueryFailed(throwable))
+        } catch (t: CancellationException) {
+            throw t
+        } catch (t: OrderStorageError) {
+            Result.failure(t)
+        } catch (t: Throwable) {
+            error(t) { "$tag: Error during execution" }
+            Result.failure(OrderStorageError.QueryFailed(t))
         }
     }
 
-    override suspend fun findOrder(id: OrderId): Result<Order?> {
-        return query("findOrder") {
+    override suspend fun loadOrder(id: OrderId): Result<Order?> {
+        return query("loadOrder") {
             OrderTable.selectAll()
                 .where { OrderTable.id eq id.value }
                 .firstOrNull()

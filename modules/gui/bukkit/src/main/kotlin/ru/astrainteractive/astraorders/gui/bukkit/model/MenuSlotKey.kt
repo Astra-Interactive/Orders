@@ -17,5 +17,10 @@ internal enum class MenuSlotKey {
     REFRESH,
     SEARCH,
     SORT,
-    STORAGE
+    STORAGE;
+
+    companion object {
+        const val ROW_SIZE = 9
+        const val CONTENT_ROWS = 5
+    }
 }

@@ -34,7 +34,7 @@ internal class BukkitGuiRouter(
         player.showDialog(dialog)
     }
 
-    private fun createDialogs(context: MenuContext): FormDialogs {
+    private fun buildDialogs(context: MenuContext): FormDialogs {
         return FormDialogs(
             context = context,
             component = guiModule.formComponent,
@@ -54,7 +54,7 @@ internal class BukkitGuiRouter(
             is GuiRouter.Route.Orders -> {
                 val menu = OrdersMenu(
                     context = context,
-                    component = guiModule.createOrdersComponent(route),
+                    component = guiModule.buildOrdersComponent(route),
                     router = this
                 )
                 openMenu(player, menu)
@@ -63,7 +63,7 @@ internal class BukkitGuiRouter(
             is GuiRouter.Route.Items -> {
                 val menu = ItemsMenu(
                     context = context,
-                    component = guiModule.createItemsComponent(route),
+                    component = guiModule.buildItemsComponent(route),
                     router = this
                 )
                 openMenu(player, menu)
@@ -72,7 +72,7 @@ internal class BukkitGuiRouter(
             is GuiRouter.Route.Storage -> {
                 val menu = StorageMenu(
                     context = context,
-                    component = guiModule.createStorageComponent(route),
+                    component = guiModule.buildStorageComponent(route),
                     router = this
                 )
                 openMenu(player, menu)
@@ -82,23 +82,16 @@ internal class BukkitGuiRouter(
                 val menu = OrderMenu(
                     context = context,
                     route = route,
-                    component = guiModule.createOrderComponent(route),
+                    component = guiModule.buildOrderComponent(route),
                     router = this
                 )
                 openMenu(player, menu)
             }
 
-            is GuiRouter.Route.SearchForm -> openDialog(player, createDialogs(context).createSearch(route))
-            is GuiRouter.Route.OrderForm -> openDialog(player, createDialogs(context).createOrder(route))
-            is GuiRouter.Route.DeliveryForm -> openDialog(player, createDialogs(context).createDelivery(route))
-            is GuiRouter.Route.CancellationForm -> openDialog(player, createDialogs(context).createCancellation(route))
-        }
-    }
-
-    private fun findRequiredPermission(route: GuiRouter.Route): PluginPermission {
-        return when (route) {
-            is GuiRouter.Route.Items, is GuiRouter.Route.OrderForm -> PluginPermission.Create
-            else -> PluginPermission.Use
+            is GuiRouter.Route.SearchForm -> openDialog(player, buildDialogs(context).buildSearch(route))
+            is GuiRouter.Route.OrderForm -> openDialog(player, buildDialogs(context).buildOrder(route))
+            is GuiRouter.Route.DeliveryForm -> openDialog(player, buildDialogs(context).buildDelivery(route))
+            is GuiRouter.Route.CancellationForm -> openDialog(player, buildDialogs(context).buildCancellation(route))
         }
     }
 
@@ -106,7 +99,11 @@ internal class BukkitGuiRouter(
         coreModule.mainScope.launch {
             val player = route.player.tryCast<BukkitOnlineKPlayer>()?.instance ?: return@launch
             if (!player.isOnline) return@launch
-            if (!route.player.hasPermission(findRequiredPermission(route))) {
+            val requiredPermission = when (route) {
+                is GuiRouter.Route.Items, is GuiRouter.Route.OrderForm -> PluginPermission.Create
+                else -> PluginPermission.Use
+            }
+            if (!route.player.hasPermission(requiredPermission)) {
                 val translation = coreModule.pluginTranslationKrate.cachedValue
                 route.player.sendMessage(translation.error.noPermission)
                 return@launch

@@ -74,13 +74,13 @@ internal class ExposedOrderOperationRepository(
                 }
             }
             Result.success(value)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (refusal: OrderStorageError) {
-            Result.failure(refusal)
-        } catch (throwable: Throwable) {
-            error(throwable) { "$tag: Error during execution" }
-            Result.failure(OrderStorageError.QueryFailed(throwable))
+        } catch (t: CancellationException) {
+            throw t
+        } catch (t: OrderStorageError) {
+            Result.failure(t)
+        } catch (t: Throwable) {
+            error(t) { "$tag: Error during execution" }
+            Result.failure(OrderStorageError.QueryFailed(t))
         }
     }
 
@@ -159,7 +159,11 @@ internal class ExposedOrderOperationRepository(
                         .coerceAtLeast(0)
                         .let(::Money)
             }
-            val itemAmount = order.computeAffordableAmount(request.amount, payoutLeft)
+            val itemAmount = computeAffordableAmount(
+                order = order,
+                wantedAmount = request.amount,
+                payoutLimit = payoutLeft
+            )
             val refusal = findDeliveryRefusal(order, request)
                 ?: OrderStorageError.ServerPayoutLimitReached(request.serverPayoutLimit.money)
                     .takeIf { itemAmount == 0 }

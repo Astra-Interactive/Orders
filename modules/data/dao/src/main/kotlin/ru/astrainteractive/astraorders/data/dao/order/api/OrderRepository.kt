@@ -9,7 +9,7 @@ import java.util.UUID
 import kotlin.time.Instant
 
 interface OrderRepository {
-    suspend fun findOrder(id: OrderId): Result<Order?>
+    suspend fun loadOrder(id: OrderId): Result<Order?>
 
     suspend fun loadOrderPage(request: OrderPageRequest): Result<OrderPage>
 

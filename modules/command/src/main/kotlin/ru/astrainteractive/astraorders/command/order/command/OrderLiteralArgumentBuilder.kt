@@ -107,7 +107,7 @@ internal class OrderLiteralArgumentBuilder(
         }
     }
 
-    private fun create(alias: String): LiteralArgumentBuilder<Any> {
+    private fun build(alias: String): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command(alias) {
                 appendMenus()
@@ -124,7 +124,7 @@ internal class OrderLiteralArgumentBuilder(
         }
     }
 
-    fun create(): List<LiteralArgumentBuilder<Any>> = listOf("orders", "order").map(::create)
+    fun build(): List<LiteralArgumentBuilder<Any>> = listOf("orders", "order").map(::build)
 
     companion object {
         private const val NAMESPACE = "minecraft:"

@@ -14,7 +14,7 @@ import ru.astrainteractive.astralibs.menu.layout.mapSlotsNotNullIndexed
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.gui.api.item.component.ItemsComponent
-import ru.astrainteractive.astraorders.gui.api.order.util.createOrdersQuery
+import ru.astrainteractive.astraorders.gui.api.order.util.buildOrdersQuery
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.model.MenuSlotKey
@@ -25,12 +25,12 @@ import ru.astrainteractive.astraorders.gui.bukkit.slot.nextPageButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.optionButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.previousPageButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.searchButton
-import ru.astrainteractive.astraorders.gui.bukkit.util.createCategoryOptions
-import ru.astrainteractive.astraorders.gui.bukkit.util.createNameOptions
+import ru.astrainteractive.astraorders.gui.bukkit.util.buildCategoryOptions
+import ru.astrainteractive.astraorders.gui.bukkit.util.buildNameOptions
 import ru.astrainteractive.astraorders.gui.bukkit.util.toItemStack
 import ru.astrainteractive.astraorders.gui.bukkit.util.toPagedLayout
 import ru.astrainteractive.astraorders.order.api.model.CatalogItem
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 
 internal class ItemsMenu(
@@ -50,9 +50,7 @@ internal class ItemsMenu(
         MenuSlotKey.NEXT
     ).toPagedLayout()
 
-    override val menuScope: CoroutineScope = CoroutineFeature
-        .Default(context.dispatchers.Main)
-        .withTimings()
+    override val menuScope: CoroutineScope = CoroutineFeature.Default(context.dispatchers.Main).withTimings()
 
     override val childComponents: List<CoroutineScope> = listOf(component)
 
@@ -70,7 +68,7 @@ internal class ItemsMenu(
         get() = context.backButton(
             index = layout.firstIndexOf(MenuSlotKey.BACK),
             click = {
-                val query = createOrdersQuery(search = null, isOwn = false)
+                val query = buildOrdersQuery(search = null, isOwn = false)
                 router.navigate(GuiRouter.Route.Orders(context.player, query))
             }
         )
@@ -103,7 +101,7 @@ internal class ItemsMenu(
             index = layout.firstIndexOf(MenuSlotKey.SORT),
             view = context.config.buttons.sort,
             title = context.translation.sort.title,
-            options = createNameOptions(context.translation, component.model.value.query.isDescending),
+            options = context.translation.buildNameOptions(component.model.value.query.isDescending),
             click = {
                 playClick()
                 component.onSortSwitched()
@@ -115,7 +113,7 @@ internal class ItemsMenu(
             index = layout.firstIndexOf(MenuSlotKey.CATEGORY),
             view = context.config.buttons.category,
             title = context.translation.category.title,
-            options = createCategoryOptions(context.translation, component.model.value.query.category),
+            options = context.translation.buildCategoryOptions(component.model.value.query.category),
             click = { e ->
                 playClick()
                 component.onCategorySwitched(e.isRightClick)
@@ -126,7 +124,7 @@ internal class ItemsMenu(
         get() = layout.mapSlotsNotNullIndexed(MenuSlotKey.CONTENT) { itemIndex, slotIndex ->
             component.model.value.items
                 .getOrNull(itemIndex)
-                ?.let { item -> createItemSlot(item, slotIndex) }
+                ?.let { item -> buildItemSlot(item, slotIndex) }
         }
 
     private fun playClick() {
@@ -158,11 +156,11 @@ internal class ItemsMenu(
         router.navigate(form)
     }
 
-    private fun createItemSlot(item: CatalogItem, index: Int): InventorySlot {
+    private fun buildItemSlot(item: CatalogItem, index: Int): InventorySlot {
         return context.button(
             index = index,
             item = item.key.toItemStack(),
-            lines = listOf(context.itemCatalog.toDisplayName(item.key)),
+            lines = listOf(resolveItemName(item.key, context.itemCatalog.findItem(item.key))),
             click = { choose(item.key) }
         )
     }

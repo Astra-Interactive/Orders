@@ -2,16 +2,14 @@ package ru.astrainteractive.astraorders.order.api.usecase
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.component.PlaceholderReplacement
 import ru.astrainteractive.astralibs.localization.component.replaceAll
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astraorders.core.settings.model.PluginTranslation
 import ru.astrainteractive.astraorders.data.dao.order.api.OrderDeliveryRepository
-import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderDelivery
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
@@ -25,16 +23,6 @@ class NotifyCustomerUseCase internal constructor(
     private val translation by translationKrate
     private val mutex = Mutex()
 
-    private fun toLine(item: ItemKey, deliveries: List<OrderDelivery>): LocalizableComponent {
-        val amount = deliveries.sumOf(OrderDelivery::amount)
-        val performers = deliveries.map { delivery -> delivery.performer.name }.distinct()
-        return translation.notice.broughtLine.replaceAll(
-            PlaceholderReplacement("%item%", itemCatalog.toDisplayName(item)),
-            PlaceholderReplacement.plain("%amount%", "$amount"),
-            PlaceholderReplacement.plain("%performers%", performers.joinToString())
-        )
-    }
-
     suspend operator fun invoke(customer: OnlineKPlayer) {
         mutex.withLock {
             val deliveries = orderDeliveryRepository.loadUnseenDeliveries(customer.uuid)
@@ -43,7 +31,15 @@ class NotifyCustomerUseCase internal constructor(
             if (deliveries.isEmpty()) return
             customer.sendMessage(translation.notice.broughtTitle)
             deliveries.groupBy(OrderDelivery::item)
-                .map { entry -> toLine(entry.key, entry.value) }
+                .map { entry ->
+                    val amount = entry.value.sumOf(OrderDelivery::amount)
+                    val performers = entry.value.map { delivery -> delivery.performer.name }.distinct()
+                    translation.notice.broughtLine.replaceAll(
+                        PlaceholderReplacement("%item%", resolveItemName(entry.key, itemCatalog.findItem(entry.key))),
+                        PlaceholderReplacement.plain("%amount%", "$amount"),
+                        PlaceholderReplacement.plain("%performers%", performers.joinToString())
+                    )
+                }
                 .forEach(customer::sendMessage)
             orderDeliveryRepository.markSeen(deliveries.map(OrderDelivery::id))
                 .onFailure { t -> error(t) { "#invoke could not mark deliveries of ${customer.name}" } }

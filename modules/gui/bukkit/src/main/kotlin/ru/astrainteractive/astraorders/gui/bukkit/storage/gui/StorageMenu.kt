@@ -14,7 +14,7 @@ import ru.astrainteractive.astralibs.menu.inventory.model.InventorySize
 import ru.astrainteractive.astralibs.menu.layout.mapSlotsNotNullIndexed
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astraorders.data.dao.order.model.StoredItem
-import ru.astrainteractive.astraorders.gui.api.order.util.createOrdersQuery
+import ru.astrainteractive.astraorders.gui.api.order.util.buildOrdersQuery
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.gui.api.storage.component.StorageComponent
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
@@ -26,7 +26,7 @@ import ru.astrainteractive.astraorders.gui.bukkit.slot.nextPageButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.previousPageButton
 import ru.astrainteractive.astraorders.gui.bukkit.util.toItemStack
 import ru.astrainteractive.astraorders.gui.bukkit.util.toPagedLayout
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 
 internal class StorageMenu(
@@ -46,9 +46,7 @@ internal class StorageMenu(
         MenuSlotKey.NEXT
     ).toPagedLayout()
 
-    override val menuScope: CoroutineScope = CoroutineFeature
-        .Default(context.dispatchers.Main)
-        .withTimings()
+    override val menuScope: CoroutineScope = CoroutineFeature.Default(context.dispatchers.Main).withTimings()
 
     override val childComponents: List<CoroutineScope> = listOf(component)
 
@@ -63,7 +61,7 @@ internal class StorageMenu(
         get() = context.backButton(
             index = layout.firstIndexOf(MenuSlotKey.BACK),
             click = {
-                val query = createOrdersQuery(search = null, isOwn = true)
+                val query = buildOrdersQuery(search = null, isOwn = true)
                 router.navigate(GuiRouter.Route.Orders(context.player, query))
             }
         )
@@ -88,25 +86,21 @@ internal class StorageMenu(
         get() = layout.mapSlotsNotNullIndexed(MenuSlotKey.CONTENT) { itemIndex, slotIndex ->
             component.model.value.items
                 .getOrNull(itemIndex)
-                ?.let { storedItem -> createStoredItemSlot(storedItem, slotIndex) }
+                ?.let { storedItem -> buildStoredItemSlot(storedItem, slotIndex) }
         }
 
-    private fun playClick() {
-        context.soundPlayer.play(context.player, context.config.sounds.click)
-    }
-
     private fun onPageClicked(offset: Int) {
-        playClick()
+        context.soundPlayer.play(context.player, context.config.sounds.click)
         component.onPageSwitched(offset)
     }
 
-    private fun createStoredItemSlot(storedItem: StoredItem, index: Int): InventorySlot {
+    private fun buildStoredItemSlot(storedItem: StoredItem, index: Int): InventorySlot {
         val info = context.translation.orderInfo
         return context.button(
             index = index,
             item = storedItem.item.toItemStack(),
             lines = listOf(
-                context.itemCatalog.toDisplayName(storedItem.item),
+                resolveItemName(storedItem.item, context.itemCatalog.findItem(storedItem.item)),
                 info.storedAmount.replace("%amount%", "${storedItem.amount}"),
                 info.takeStack,
                 info.takeAll

@@ -16,9 +16,6 @@ internal class RevertOperationUseCase(
             id = operation.id,
             isItemReturned = isItemReturned,
             finishedAt = clock.now()
-        ).fold(
-            onSuccess = ::success,
-            onFailure = { t -> Result.failure(disputeOperationUseCase.invoke(operation, t)) }
-        )
+        ).fold(onSuccess = ::success, onFailure = { t -> Result.failure(disputeOperationUseCase.invoke(operation, t)) })
     }
 }

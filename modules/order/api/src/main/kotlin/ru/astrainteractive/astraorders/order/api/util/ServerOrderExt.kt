@@ -11,7 +11,7 @@ import kotlin.time.Instant
 
 internal fun PluginConfig.ServerOrder.toPlacement(now: Instant): ServerOrderPlacement {
     return ServerOrderPlacement(
-        key = ServerOrderKey(id),
+        key = ServerOrderKey(id.value),
         item = ItemKey(item),
         amount = amount,
         reward = reward.toMoney(),
