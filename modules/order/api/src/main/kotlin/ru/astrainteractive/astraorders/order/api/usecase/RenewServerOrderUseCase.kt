@@ -19,11 +19,11 @@ internal class RenewServerOrderUseCase(
 ) : Logger by JUtiltLogger("AstraOrders-RenewServerOrderUseCase") {
     suspend operator fun invoke(serverOrder: PluginConfig.ServerOrder) {
         if (itemCatalog.findItem(ItemKey(serverOrder.item)) == null) {
-            warn { "#invoke server order ${serverOrder.id} needs an unknown item ${serverOrder.item}" }
+            warn { "#invoke server order ${serverOrder.id.value} needs an unknown item ${serverOrder.item}" }
             return
         }
         orderRepository.addServerOrder(serverOrder.toPlacement(clock.now()))
             .onSuccess { order -> orderEventPublisher.publish(listOf(OrderEvent.Placed(order))) }
-            .onFailure { t -> error(t) { "#invoke could not open server order ${serverOrder.id}" } }
+            .onFailure { t -> error(t) { "#invoke could not open server order ${serverOrder.id.value}" } }
     }
 }

@@ -27,13 +27,13 @@ import ru.astrainteractive.astraorders.gui.api.order.component.OrderComponent
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.model.MenuSlotKey
-import ru.astrainteractive.astraorders.gui.bukkit.order.util.createOrderLore
+import ru.astrainteractive.astraorders.gui.bukkit.order.util.buildOrderLore
 import ru.astrainteractive.astraorders.gui.bukkit.slot.backButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.borderButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.button
 import ru.astrainteractive.astraorders.gui.bukkit.util.orderLayout
 import ru.astrainteractive.astraorders.gui.bukkit.util.toItemStack
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 
 internal class OrderMenu(
@@ -44,9 +44,7 @@ internal class OrderMenu(
 ) : InventoryMenu() {
     private val layout = orderLayout()
 
-    override val menuScope: CoroutineScope = CoroutineFeature
-        .Default(context.dispatchers.Main)
-        .withTimings()
+    override val menuScope: CoroutineScope = CoroutineFeature.Default(context.dispatchers.Main).withTimings()
 
     override val childComponents: List<CoroutineScope> = listOf(component)
 
@@ -73,7 +71,7 @@ internal class OrderMenu(
             click = { router.navigate(GuiRouter.Route.DeliveryForm(context.player, route)) }
         )
 
-    private fun createDeliveryLine(order: Order, amount: Int): LocalizableComponent {
+    private fun buildDeliveryLine(order: Order, amount: Int): LocalizableComponent {
         val info = context.translation.orderInfo
         if (amount <= 0) return info.deliverNothing
         return info.deliverPay.replaceAll(
@@ -82,65 +80,60 @@ internal class OrderMenu(
         )
     }
 
-    private fun createDeliverStackSlot(state: OrderComponent.Model): InventorySlot {
-        val order = state.order
-        val stackSize = context.itemCatalog.findItem(order.item)?.maxStackSize ?: 1
-        val amount = state.ownedAmount
-            .coerceAtMost(order.computeRemainingAmount())
-            .coerceAtMost(stackSize)
-        return context.button(
-            index = layout.firstIndexOf(MenuSlotKey.DELIVER_STACK),
-            item = context.config.buttons.deliverStack.toItemStack(),
-            lines = listOf(context.translation.orderInfo.deliverStack, createDeliveryLine(order, amount)),
-            click = { component.onDelivered(amount) }
-        )
-    }
-
-    private fun createDeliverAllSlot(state: OrderComponent.Model): InventorySlot {
-        val order = state.order
-        val amount = state.ownedAmount.coerceAtMost(order.computeRemainingAmount())
-        return context.button(
-            index = layout.firstIndexOf(MenuSlotKey.DELIVER_ALL),
-            item = context.config.buttons.deliverAll.toItemStack(),
-            lines = listOf(context.translation.orderInfo.deliverAll, createDeliveryLine(order, amount)),
-            click = { component.onDelivered(amount) }
-        )
-    }
-
-    private fun createCancelSlot(order: Order): InventorySlot {
-        val info = context.translation.orderInfo
-        return context.button(
-            index = layout.firstIndexOf(MenuSlotKey.CANCEL),
-            item = context.config.buttons.cancel.toItemStack(),
-            lines = listOf(info.cancel, info.cancelRefund.replace("%money%", order.computeRefund().toText())),
-            click = { router.navigate(GuiRouter.Route.CancellationForm(context.player, route)) }
-        )
-    }
-
-    private fun createOrderSlot(order: Order): InventorySlot {
-        val name = context.itemCatalog.toDisplayName(order.item)
-        return context.button(
-            index = layout.firstIndexOf(MenuSlotKey.ORDER),
-            item = order.item.toItemStack(),
-            lines = listOf(name) + context.createOrderLore(order),
-            click = Click.Empty
-        )
-    }
-
     override fun render() {
         super.render()
         val state = component.model.value ?: return
+        val order = state.order
+        val itemName = resolveItemName(order.item, context.itemCatalog.findItem(order.item))
+        val orderLore = buildOrderLore(
+            order = order,
+            translation = context.translation,
+            now = context.clock.now()
+        )
         setInventorySlot(borderButtons)
         setInventorySlot(backButton)
-        setInventorySlot(createOrderSlot(state.order))
-        if (!state.order.isOpenAt(context.clock.now())) return
+        setInventorySlot(
+            context.button(
+                index = layout.firstIndexOf(MenuSlotKey.ORDER),
+                item = order.item.toItemStack(),
+                lines = listOf(itemName) + orderLore,
+                click = Click.Empty
+            )
+        )
+        if (!order.isOpenAt(context.clock.now())) return
         if (state.isOwner) {
-            setInventorySlot(createCancelSlot(state.order))
+            val info = context.translation.orderInfo
+            val refund = order.computeRefund().toText()
+            setInventorySlot(
+                context.button(
+                    index = layout.firstIndexOf(MenuSlotKey.CANCEL),
+                    item = context.config.buttons.cancel.toItemStack(),
+                    lines = listOf(info.cancel, info.cancelRefund.replace("%money%", refund)),
+                    click = { router.navigate(GuiRouter.Route.CancellationForm(context.player, route)) }
+                )
+            )
             return
         }
-        setInventorySlot(createDeliverStackSlot(state))
+        val stackSize = context.itemCatalog.findItem(order.item)?.maxStackSize ?: 1
+        val stackAmount = state.ownedAmount.coerceAtMost(order.computeRemainingAmount()).coerceAtMost(stackSize)
+        setInventorySlot(
+            context.button(
+                index = layout.firstIndexOf(MenuSlotKey.DELIVER_STACK),
+                item = context.config.buttons.deliverStack.toItemStack(),
+                lines = listOf(context.translation.orderInfo.deliverStack, buildDeliveryLine(order, stackAmount)),
+                click = { component.onDelivered(stackAmount) }
+            )
+        )
         setInventorySlot(deliverAmountButton)
-        setInventorySlot(createDeliverAllSlot(state))
+        val allAmount = state.ownedAmount.coerceAtMost(order.computeRemainingAmount())
+        setInventorySlot(
+            context.button(
+                index = layout.firstIndexOf(MenuSlotKey.DELIVER_ALL),
+                item = context.config.buttons.deliverAll.toItemStack(),
+                lines = listOf(context.translation.orderInfo.deliverAll, buildDeliveryLine(order, allAmount)),
+                click = { component.onDelivered(allAmount) }
+            )
+        )
     }
 
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {

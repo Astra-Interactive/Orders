@@ -7,8 +7,6 @@ import ru.astrainteractive.astraorders.data.dao.order.util.toMoney
 import ru.astrainteractive.astraorders.order.api.model.OrderDraft
 import ru.astrainteractive.astraorders.order.api.model.OrderRequestError
 
-private const val CENTS_AND_PERCENT_SCALE = 4
-
 private fun String.toItemPattern(): Regex {
     return split('*')
         .joinToString(separator = ".*", transform = Regex::escape)
@@ -20,9 +18,11 @@ fun PluginConfig.OrderLimits.isItemAllowed(item: ItemKey): Boolean {
 }
 
 fun PluginConfig.OrderLimits.computeCommission(reward: Money): Money {
+    val percentScale = 2
     return reward.cents.toBigDecimal()
+        .movePointLeft(Money.SCALE)
         .multiply(commissionPercent.toBigDecimal())
-        .movePointLeft(CENTS_AND_PERCENT_SCALE)
+        .movePointLeft(percentScale)
         .toMoney()
 }
 

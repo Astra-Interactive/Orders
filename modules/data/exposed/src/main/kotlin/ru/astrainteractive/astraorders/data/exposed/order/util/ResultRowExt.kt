@@ -80,8 +80,5 @@ internal fun ResultRow.toDelivery(): OrderDelivery {
 }
 
 internal fun ResultRow.toStoredItem(): StoredItem {
-    return StoredItem(
-        item = ItemKey(this[StoredItemTable.item]),
-        amount = this[StoredItemTable.amount]
-    )
+    return StoredItem(item = ItemKey(this[StoredItemTable.item]), amount = this[StoredItemTable.amount])
 }

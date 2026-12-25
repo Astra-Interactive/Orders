@@ -15,7 +15,7 @@ internal class OrdersPlaceholderExpansion(
 
     override fun onRequest(player: OfflinePlayer?, params: String): String? {
         if (player == null || params != COMPLETED) return null
-        return completedOrderCounts.findCount(player.uniqueId).toString()
+        return completedOrderCounts.countCompleted(player.uniqueId).toString()
     }
 
     companion object {

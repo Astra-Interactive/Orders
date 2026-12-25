@@ -11,8 +11,7 @@ internal class ExpireServerOrderUseCase(
     private val orderEventPublisher: OrderEventPublisher
 ) {
     suspend operator fun invoke(order: Order): Result<Money> {
-        val closedOrder = orderRepository.expireServerOrder(order.id)
-            .getOrElse { t -> return Result.failure(t) }
+        val closedOrder = orderRepository.expireServerOrder(order.id).getOrElse { t -> return Result.failure(t) }
         orderEventPublisher.publish(listOf(OrderEvent.Closed(closedOrder, Money.Zero)))
         return Result.success(Money.Zero)
     }

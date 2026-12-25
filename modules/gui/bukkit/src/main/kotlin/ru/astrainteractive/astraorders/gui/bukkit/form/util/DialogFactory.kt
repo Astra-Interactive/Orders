@@ -12,27 +12,20 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickCallback
 import ru.astrainteractive.astraorders.gui.bukkit.form.model.FormText
 
-private fun createButton(label: Component, callback: DialogActionCallback): ActionButton {
+private fun buildButton(label: Component, callback: DialogActionCallback): ActionButton {
     val action = DialogAction.customClick(callback, ClickCallback.Options.builder().build())
     return ActionButton.builder(label)
         .action(action)
         .build()
 }
 
-internal fun createDialog(
-    text: FormText,
+internal fun FormText.buildDialog(
     inputs: List<DialogInput>,
     submitCallback: DialogActionCallback,
     cancelCallback: DialogActionCallback
 ): Dialog {
-    val base = DialogBase.builder(text.title)
-        .body(text.body.map(DialogBody::plainMessage))
-        .inputs(inputs)
-        .build()
-    val type = DialogType.confirmation(
-        createButton(text.submit, submitCallback),
-        createButton(text.cancel, cancelCallback)
-    )
+    val base = DialogBase.builder(title).body(body.map(DialogBody::plainMessage)).inputs(inputs).build()
+    val type = DialogType.confirmation(buildButton(submit, submitCallback), buildButton(cancel, cancelCallback))
     return Dialog.create { factory ->
         factory.empty()
             .base(base)

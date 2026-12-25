@@ -73,10 +73,7 @@ internal class DefaultItemsComponent(
 
     override fun onCategorySwitched(isBackward: Boolean) {
         changeQuery { query ->
-            query.copy(
-                category = Categories.nextAfter(query.category, isBackward),
-                page = 0
-            )
+            query.copy(category = Categories.nextAfter(query.category, isBackward), page = 0)
         }
     }
 

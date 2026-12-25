@@ -25,19 +25,12 @@ internal class StartDeliveryUseCase(
 ) {
     private val config by configKrate
 
-    private fun createPayoutLimit(): DeliveryRequest.PayoutLimit {
-        return DeliveryRequest.PayoutLimit(
-            money = config.serverOrders.payoutLimit.toMoney(),
-            since = clock.now() - config.serverOrders.payoutPeriod
-        )
-    }
-
     suspend operator fun invoke(
         performer: OnlineKPlayer,
         orderId: OrderId,
         wantedAmount: Int
     ): Result<OrderOperation> {
-        val order = orderRepository.findOrder(orderId)
+        val order = orderRepository.loadOrder(orderId)
             .getOrElse { t -> return Result.failure(t) }
             ?: return Result.failure(OrderStorageError.OrderNotActive())
         val ownedAmount = playerInventoryBridge.countItems(performer.uuid, order.item)
@@ -48,7 +41,10 @@ internal class StartDeliveryUseCase(
             performer = performer.toOrderPlayer(),
             amount = amount,
             requestedAt = clock.now(),
-            serverPayoutLimit = createPayoutLimit()
+            serverPayoutLimit = DeliveryRequest.PayoutLimit(
+                money = config.serverOrders.payoutLimit.toMoney(),
+                since = clock.now() - config.serverOrders.payoutPeriod
+            )
         )
         return orderOperationRepository.startDelivery(request)
     }

@@ -34,7 +34,7 @@ internal class ReloadLiteralArgumentBuilder(
         }
     }
 
-    fun create(): LiteralArgumentBuilder<Any> {
+    fun build(): LiteralArgumentBuilder<Any> {
         return with(multiplatformCommand) {
             command("aordersreload") { runsReload() }
         }

@@ -36,10 +36,7 @@ internal class VaultPlayerWallet(
             val economy = findEconomy() ?: return@withContext Result.failure(OrderRequestError.EconomyUnavailable())
             runCatching { transaction.invoke(economy, money.toDouble()) }
                 .propagateCancellationException()
-                .fold(
-                    onSuccess = ::success,
-                    onFailure = { t -> Result.failure(OrderRequestError.EconomyFailed(t)) }
-                )
+                .fold(onSuccess = ::success, onFailure = { t -> Result.failure(OrderRequestError.EconomyFailed(t)) })
         }
     }
 

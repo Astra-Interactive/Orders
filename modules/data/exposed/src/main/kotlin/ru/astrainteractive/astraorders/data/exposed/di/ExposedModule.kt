@@ -49,11 +49,11 @@ class ExposedModule(
     ioScope: CoroutineScope
 ) : OrderDataModule {
     private val dbConfig = DefaultMutableKrate(
-        factory = { createDefaultConfig(dataFolder) },
+        factory = { buildDefaultConfig(dataFolder) },
         loader = {
             yamlStringFormat.parseOrWriteIntoDefault(
                 file = dataFolder.resolve("database.yaml"),
-                default = { createDefaultConfig(dataFolder) }
+                default = { buildDefaultConfig(dataFolder) }
             )
         }
     ).asStateFlowMutableKrate()
@@ -113,12 +113,10 @@ class ExposedModule(
 
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle by lazy {
-        Lifecycle.Lambda(
-            onReload = { dbConfig.getValue() }
-        )
+        Lifecycle.Lambda(onReload = { dbConfig.getValue() })
     }
 
-    private fun createDefaultConfig(dataFolder: File): DatabaseConfig {
+    private fun buildDefaultConfig(dataFolder: File): DatabaseConfig {
         val path = dataFolder.resolve("database").absolutePath
         return DatabaseConfig(DatabaseConfiguration.H2(path))
     }

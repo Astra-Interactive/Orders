@@ -24,7 +24,7 @@ internal class BukkitPlayerInventoryBridge(
             .sumOf(ItemStack::getAmount)
     }
 
-    private fun createTemplate(item: ItemKey): ItemStack {
+    private fun buildTemplate(item: ItemKey): ItemStack {
         val material = item.toMaterial() ?: error("There is no item ${item.value}")
         return ItemStack(material)
     }
@@ -54,10 +54,7 @@ internal class BukkitPlayerInventoryBridge(
                 change.invoke(onlinePlayer)
             }
                 .propagateCancellationException()
-                .fold(
-                    onSuccess = ::success,
-                    onFailure = { t -> Result.failure(OrderRequestError.InventoryFailed(t)) }
-                )
+                .fold(onSuccess = ::success, onFailure = { t -> Result.failure(OrderRequestError.InventoryFailed(t)) })
         }
     }
 
@@ -65,7 +62,7 @@ internal class BukkitPlayerInventoryBridge(
         return change(
             player = player,
             offlineValue = 0,
-            change = { onlinePlayer -> countItems(onlinePlayer.inventory, createTemplate(item)) }
+            change = { onlinePlayer -> countItems(onlinePlayer.inventory, buildTemplate(item)) }
         ).getOrDefault(0)
     }
 
@@ -77,7 +74,7 @@ internal class BukkitPlayerInventoryBridge(
         return change(
             player = player,
             offlineValue = false,
-            change = { onlinePlayer -> takeItems(onlinePlayer, createTemplate(item).asQuantity(amount)) }
+            change = { onlinePlayer -> takeItems(onlinePlayer, buildTemplate(item).asQuantity(amount)) }
         )
     }
 
@@ -89,7 +86,7 @@ internal class BukkitPlayerInventoryBridge(
         return change(
             player = player,
             offlineValue = 0,
-            change = { onlinePlayer -> giveItems(onlinePlayer, createTemplate(item).asQuantity(amount)) }
+            change = { onlinePlayer -> giveItems(onlinePlayer, buildTemplate(item).asQuantity(amount)) }
         )
     }
 }

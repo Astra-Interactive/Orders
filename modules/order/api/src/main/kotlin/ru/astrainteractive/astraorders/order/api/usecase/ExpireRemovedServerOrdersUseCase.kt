@@ -18,7 +18,7 @@ internal class ExpireRemovedServerOrdersUseCase(
     private val config by configKrate
 
     suspend operator fun invoke(latestOrders: List<Order>) {
-        val configuredIds = config.serverOrders.orders.map(PluginConfig.ServerOrder::id)
+        val configuredIds = config.serverOrders.orders.map { serverOrder -> serverOrder.id.value }
         latestOrders
             .filter { order -> order.status == OrderStatus.ACTIVE }
             .filter { order -> order.customer.tryCast<OrderCustomer.Server>()?.key?.value !in configuredIds }

@@ -25,18 +25,8 @@ fun Order.computePayout(deliveredAmount: Int): Money {
         .let(::Money)
 }
 
-fun Order.computeAffordableAmount(wantedAmount: Int, payoutLimit: Money): Int {
-    return wantedAmount.coerceAtMost(computeRemainingAmount())
-        .downTo(1)
-        .firstOrNull { itemAmount -> computePayout(itemAmount) <= payoutLimit }
-        ?: 0
-}
-
 fun Order.acceptDelivery(itemAmount: Int, payout: Money): Order {
-    return copy(
-        acceptedAmount = acceptedAmount + itemAmount,
-        paid = Money(paid.cents + payout.cents)
-    )
+    return copy(acceptedAmount = acceptedAmount + itemAmount, paid = Money(paid.cents + payout.cents))
 }
 
 fun Order.isOwnedBy(player: UUID): Boolean = customer is OrderCustomer.Player && customer.player.uuid == player

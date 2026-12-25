@@ -34,7 +34,7 @@ class GuiModule(
 
     val formComponent = FormComponent(playerActionComponent, coreModule.pluginTranslationKrate)
 
-    fun createOrdersComponent(route: GuiRouter.Route.Orders): OrdersComponent {
+    fun buildOrdersComponent(route: GuiRouter.Route.Orders): OrdersComponent {
         return DefaultOrdersComponent(
             query = route.query,
             player = route.player,
@@ -45,7 +45,7 @@ class GuiModule(
         )
     }
 
-    fun createItemsComponent(route: GuiRouter.Route.Items): ItemsComponent {
+    fun buildItemsComponent(route: GuiRouter.Route.Items): ItemsComponent {
         return DefaultItemsComponent(
             query = route.query,
             itemCatalog = platformModule.itemCatalog,
@@ -53,7 +53,7 @@ class GuiModule(
         )
     }
 
-    fun createOrderComponent(route: GuiRouter.Route.Order): OrderComponent {
+    fun buildOrderComponent(route: GuiRouter.Route.Order): OrderComponent {
         return DefaultOrderComponent(
             player = route.player,
             orderId = route.orderId,
@@ -64,7 +64,7 @@ class GuiModule(
         )
     }
 
-    fun createStorageComponent(route: GuiRouter.Route.Storage): StorageComponent {
+    fun buildStorageComponent(route: GuiRouter.Route.Storage): StorageComponent {
         return DefaultStorageComponent(
             player = route.player,
             storedItemRepository = dataModule.storedItemRepository,

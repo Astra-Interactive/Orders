@@ -6,7 +6,6 @@ import ru.astrainteractive.astralibs.command.api.exception.CommandException
 import ru.astrainteractive.astralibs.command.api.exception.LocalizableComponentCommandException
 import ru.astrainteractive.astralibs.command.api.exception.NoPermissionException
 import ru.astrainteractive.astralibs.command.api.exception.NotPlayerExecutorException
-import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astraorders.core.settings.model.PluginTranslation
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
@@ -19,22 +18,21 @@ internal class CommandExceptionHandler(
 ) : Logger by JUtiltLogger("AstraOrders-CommandExceptionHandler") {
     private val translation by translationKrate
 
-    private fun toMessage(throwable: Throwable): LocalizableComponent {
-        return when (throwable) {
-            is LocalizableComponentCommandException -> throwable.localizableComponent
-            is NoPermissionException -> translation.error.noPermission
-            is NotPlayerExecutorException -> translation.error.onlyPlayerCommand
-            is CommandException -> translation.error.wrongUsage
-            else -> {
-                error(throwable) { "#toMessage a command failed" }
-                translation.error.unexpected
-            }
-        }
-    }
-
-    fun onFailure(ctx: CommandContext<Any>, throwable: Throwable) {
+    fun onFailure(ctx: CommandContext<Any>, t: Throwable) {
         runCatching { with(multiplatformCommand) { ctx.getSender() } }
-            .onSuccess { sender -> sender.sendMessage(toMessage(throwable)) }
-            .onFailure { t -> error(t) { "#onFailure could not find the sender of ${ctx.input}" } }
+            .onSuccess { sender ->
+                val message = when (t) {
+                    is LocalizableComponentCommandException -> t.localizableComponent
+                    is NoPermissionException -> translation.error.noPermission
+                    is NotPlayerExecutorException -> translation.error.onlyPlayerCommand
+                    is CommandException -> translation.error.wrongUsage
+                    else -> {
+                        error(t) { "#onFailure a command failed" }
+                        translation.error.unexpected
+                    }
+                }
+                sender.sendMessage(message)
+            }
+            .onFailure { cause -> error(cause) { "#onFailure could not find the sender of ${ctx.input}" } }
     }
 }

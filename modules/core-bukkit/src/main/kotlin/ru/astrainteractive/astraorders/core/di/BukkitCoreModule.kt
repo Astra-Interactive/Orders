@@ -76,17 +76,17 @@ interface BukkitCoreModule : CoreModule {
         override val dispatchers = DefaultBukkitDispatchers(lifecyclePlugin)
 
         override val ioScope = CoroutineFeature
-            .Default(dispatchers.IO + SupervisorJob() + createCoroutineExceptionHandler())
+            .Default(dispatchers.IO + SupervisorJob() + buildCoroutineExceptionHandler())
             .withTimings()
 
         override val mainScope: CoroutineScope by lazy {
             CoroutineFeature
-                .Default(dispatchers.Main + SupervisorJob() + createCoroutineExceptionHandler())
+                .Default(dispatchers.Main + SupervisorJob() + buildCoroutineExceptionHandler())
                 .withTimings()
         }
 
         override val unconfinedScope: CoroutineScope = CoroutineFeature
-            .Default(dispatchers.Unconfined + SupervisorJob() + createCoroutineExceptionHandler())
+            .Default(dispatchers.Unconfined + SupervisorJob() + buildCoroutineExceptionHandler())
             .withTimings()
 
         override val commandRegistrarContext: CommandRegistrarContext = PaperCommandRegistrarContext(
@@ -116,7 +116,7 @@ interface BukkitCoreModule : CoreModule {
             )
         }
 
-        private fun createCoroutineExceptionHandler(): CoroutineExceptionHandler {
+        private fun buildCoroutineExceptionHandler(): CoroutineExceptionHandler {
             return CoroutineExceptionHandler { _, t ->
                 val logger = JUtiltLogger("AstraOrders-CoroutineExceptionHandler")
                 logger.error(t) { "Error happened inside global coroutine scope!" }

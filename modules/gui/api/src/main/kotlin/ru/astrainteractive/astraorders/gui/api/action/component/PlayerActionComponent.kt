@@ -17,8 +17,8 @@ import ru.astrainteractive.astraorders.gui.api.action.api.SoundPlayer
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
 import ru.astrainteractive.astraorders.order.api.di.OrderModule
 import ru.astrainteractive.astraorders.order.api.model.OrderDraft
-import ru.astrainteractive.astraorders.order.api.util.createOrderReplacements
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.order.api.util.buildOrderReplacements
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 import ru.astrainteractive.astraorders.order.api.util.toOrderMessage
 import ru.astrainteractive.astraorders.order.api.util.toOrderPlayer
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -61,10 +61,7 @@ class PlayerActionComponent internal constructor(
             val result = action.invoke()
             report(
                 player = player,
-                message = result.fold(
-                    onSuccess = message::invoke,
-                    onFailure = { t -> t.toOrderMessage(translation) }
-                ),
+                message = result.fold(onSuccess = message::invoke, onFailure = { t -> t.toOrderMessage(translation) }),
                 isSuccess = result.isSuccess
             )
         }
@@ -76,9 +73,9 @@ class PlayerActionComponent internal constructor(
             permission = PluginPermission.Create,
             action = { orderModule.placeOrderUseCase.invoke(player, draft) },
             message = { order ->
-                val replacements = createOrderReplacements(
+                val replacements = buildOrderReplacements(
                     order = order,
-                    itemCatalog = itemCatalog,
+                    itemName = resolveItemName(order.item, itemCatalog.findItem(order.item)),
                     translation = translation
                 )
                 translation.notice.placed.replaceAll(replacements)
@@ -102,8 +99,9 @@ class PlayerActionComponent internal constructor(
                 )
             },
             message = { operation ->
+                val itemName = resolveItemName(operation.item, itemCatalog.findItem(operation.item))
                 translation.notice.delivered.replaceAll(
-                    PlaceholderReplacement("%item%", itemCatalog.toDisplayName(operation.item)),
+                    PlaceholderReplacement("%item%", itemName),
                     PlaceholderReplacement.plain("%amount%", "${operation.itemAmount}"),
                     PlaceholderReplacement.plain("%money%", operation.money.toText())
                 )
@@ -138,8 +136,9 @@ class PlayerActionComponent internal constructor(
             action = { orderModule.collectItemsUseCase.invoke(player, storedItem) },
             message = { amount ->
                 if (amount == 0) return@perform translation.error.inventoryFull
+                val itemName = resolveItemName(storedItem.item, itemCatalog.findItem(storedItem.item))
                 translation.notice.collected.replaceAll(
-                    PlaceholderReplacement("%item%", itemCatalog.toDisplayName(storedItem.item)),
+                    PlaceholderReplacement("%item%", itemName),
                     PlaceholderReplacement.plain("%amount%", "$amount")
                 )
             }

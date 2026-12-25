@@ -17,7 +17,7 @@ import ru.astrainteractive.astraorders.data.dao.order.util.toText
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
 import ru.astrainteractive.astraorders.order.api.di.OrderModule
 import ru.astrainteractive.astraorders.order.api.model.OperationResolution
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 import ru.astrainteractive.astraorders.order.api.util.toOrderMessage
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
@@ -40,7 +40,7 @@ internal class AdminActionExecutor(
             PlaceholderReplacement.plain("%stage%", operation.stage.name),
             PlaceholderReplacement.plain("%order_id%", "${operation.orderId?.value ?: "-"}"),
             PlaceholderReplacement.plain("%player%", operation.player.name),
-            PlaceholderReplacement("%item%", itemCatalog.toDisplayName(operation.item)),
+            PlaceholderReplacement("%item%", resolveItemName(operation.item, itemCatalog.findItem(operation.item))),
             PlaceholderReplacement.plain("%amount%", "${operation.itemAmount}"),
             PlaceholderReplacement.plain("%money%", operation.money.toText())
         )
@@ -53,7 +53,7 @@ internal class AdminActionExecutor(
     }
 
     private suspend fun tellCustomer(orderId: OrderId, message: LocalizableComponent) {
-        val order = orderRepository.findOrder(orderId).getOrNull() ?: return
+        val order = orderRepository.loadOrder(orderId).getOrNull() ?: return
         val customer = order.customer.tryCast<OrderCustomer.Player>()?.player ?: return
         platformServer.findOnlinePlayer(customer.uuid)?.sendMessage(message)
     }

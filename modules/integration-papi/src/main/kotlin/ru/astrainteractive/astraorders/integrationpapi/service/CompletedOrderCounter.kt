@@ -28,13 +28,7 @@ internal class CompletedOrderCounter(
     private val counts = MutableStateFlow<Map<UUID, Int>>(emptyMap())
     private var job: Job? = null
 
-    private suspend fun refresh() {
-        orderRepository.loadCompletedOrderCounts()
-            .onSuccess { loaded -> counts.value = loaded }
-            .onFailure { t -> error(t) { "#refresh could not count completed orders" } }
-    }
-
-    override fun findCount(player: UUID): Int = counts.value[player] ?: 0
+    override fun countCompleted(player: UUID): Int = counts.value[player] ?: 0
 
     override fun onEnable() {
         job = orderEventPublisher.events
@@ -42,7 +36,11 @@ internal class CompletedOrderCounter(
             .map { }
             .onStart { emit(Unit) }
             .conflate()
-            .onEach { refresh() }
+            .onEach {
+                orderRepository.loadCompletedOrderCounts()
+                    .onSuccess { loaded -> counts.value = loaded }
+                    .onFailure { t -> error(t) { "#onEnable could not count completed orders" } }
+            }
             .launchIn(ioScope)
     }
 

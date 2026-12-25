@@ -16,7 +16,8 @@ import ru.astrainteractive.astraorders.data.dao.order.util.toText
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
 import ru.astrainteractive.astraorders.order.api.model.OrderEvent
 import ru.astrainteractive.astraorders.order.api.usecase.NotifyCustomerUseCase
-import ru.astrainteractive.astraorders.order.api.util.createOrderReplacements
+import ru.astrainteractive.astraorders.order.api.util.buildOrderReplacements
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
@@ -39,9 +40,9 @@ internal class OrderNoticeListener(
     }
 
     private fun fill(template: LocalizableComponent, order: Order): LocalizableComponent {
-        val replacements = createOrderReplacements(
+        val replacements = buildOrderReplacements(
             order = order,
-            itemCatalog = itemCatalog,
+            itemName = resolveItemName(order.item, itemCatalog.findItem(order.item)),
             translation = translation
         )
         return template.replaceAll(replacements)

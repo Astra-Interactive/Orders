@@ -9,11 +9,11 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 internal class DisputeOperationUseCase(
     private val orderOperationRepository: OrderOperationRepository
 ) : Logger by JUtiltLogger("AstraOrders-DisputeOperationUseCase") {
-    suspend operator fun invoke(operation: OrderOperation, cause: Throwable?): OrderRequestError.OperationDisputed {
-        val disputed = OrderRequestError.OperationDisputed(operation.id, cause)
+    suspend operator fun invoke(operation: OrderOperation, t: Throwable?): OrderRequestError.OperationDisputed {
+        val disputed = OrderRequestError.OperationDisputed(operation.id, t)
         error(disputed) { "#invoke the operation was interrupted: $operation" }
         orderOperationRepository.dispute(operation.id)
-            .onFailure { t -> error(t) { "#invoke could not mark operation ${operation.id.value}" } }
+            .onFailure { cause -> error(cause) { "#invoke could not mark operation ${operation.id.value}" } }
         return disputed
     }
 }

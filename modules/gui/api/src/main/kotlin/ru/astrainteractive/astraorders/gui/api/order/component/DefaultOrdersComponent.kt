@@ -57,27 +57,6 @@ internal class DefaultOrdersComponent(
             .toSet()
     }
 
-    private fun createRequest(query: OrdersQuery): OrderPageRequest {
-        return OrderPageRequest(
-            customer = player.uuid.takeIf { query.isOwn },
-            search = query.search?.let { search ->
-                OrderPageRequest.Search(
-                    customerName = search,
-                    items = findItems { item -> item.isMatching(search) }
-                )
-            },
-            items = query.category?.let { category -> findItems { item -> item.category == category } },
-            isFullHidden = !query.isOwn,
-            activeAt = clock.now(),
-            sort = OrderPageRequest.Sort(
-                field = query.sort,
-                isAscending = query.sort == OrderPageRequest.Sort.Field.EXPIRES_AT
-            ),
-            page = query.page,
-            pageSize = OrdersComponent.PAGE_SIZE
-        )
-    }
-
     private fun showPage(query: OrdersQuery, page: OrderPage) {
         val pages = computePages(page.totalAmount, OrdersComponent.PAGE_SIZE)
         model.update { state ->
@@ -91,7 +70,22 @@ internal class DefaultOrdersComponent(
     }
 
     private suspend fun load(query: OrdersQuery) {
-        orderRepository.loadOrderPage(createRequest(query))
+        val request = OrderPageRequest(
+            customer = player.uuid.takeIf { query.isOwn },
+            search = query.search?.let { search ->
+                OrderPageRequest.Search(customerName = search, items = findItems { item -> item.isMatching(search) })
+            },
+            items = query.category?.let { category -> findItems { item -> item.category == category } },
+            isFullHidden = !query.isOwn,
+            activeAt = clock.now(),
+            sort = OrderPageRequest.Sort(
+                field = query.sort,
+                isAscending = query.sort == OrderPageRequest.Sort.Field.EXPIRES_AT
+            ),
+            page = query.page,
+            pageSize = OrdersComponent.PAGE_SIZE
+        )
+        orderRepository.loadOrderPage(request)
             .onFailure { t -> error(t) { "#load could not load orders" } }
             .onSuccess { page -> showPage(query, page) }
     }
@@ -109,19 +103,13 @@ internal class DefaultOrdersComponent(
 
     override fun onSortSwitched(isBackward: Boolean) {
         changeQuery { query ->
-            query.copy(
-                sort = Sorts.nextAfter(query.sort, isBackward),
-                page = 0
-            )
+            query.copy(sort = Sorts.nextAfter(query.sort, isBackward), page = 0)
         }
     }
 
     override fun onCategorySwitched(isBackward: Boolean) {
         changeQuery { query ->
-            query.copy(
-                category = Categories.nextAfter(query.category, isBackward),
-                page = 0
-            )
+            query.copy(category = Categories.nextAfter(query.category, isBackward), page = 0)
         }
     }
 

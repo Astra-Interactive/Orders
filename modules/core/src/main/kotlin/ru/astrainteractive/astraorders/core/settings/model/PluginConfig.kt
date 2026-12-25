@@ -3,6 +3,7 @@ package ru.astrainteractive.astraorders.core.settings.model
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.astraorders.core.economy.model.CurrencyId
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -22,7 +23,7 @@ data class PluginConfig(
     val completion: Completion = Completion(),
     @SerialName("currency_id")
     @YamlComment("The vault id of the currency, the default one when empty")
-    val currencyId: String? = null,
+    val currencyId: CurrencyId? = null,
     @SerialName("sounds")
     val sounds: Sounds = Sounds(),
     @SerialName("buttons")
@@ -78,13 +79,13 @@ data class PluginConfig(
         @SerialName("orders")
         val orders: List<ServerOrder> = listOf(
             ServerOrder(
-                id = "logs",
+                id = ServerOrderId("logs"),
                 item = "minecraft:oak_log",
                 amount = 640,
                 reward = 300.0
             ),
             ServerOrder(
-                id = "wheat",
+                id = ServerOrderId("wheat"),
                 item = "minecraft:wheat",
                 amount = 1280,
                 reward = 400.0
@@ -95,7 +96,7 @@ data class PluginConfig(
     @Serializable
     data class ServerOrder(
         @SerialName("id")
-        val id: String,
+        val id: ServerOrderId,
         @SerialName("item")
         val item: String,
         @SerialName("amount")

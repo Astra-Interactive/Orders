@@ -33,100 +33,52 @@ data class PluginTranslation(
     @Serializable
     data class Menu(
         @SerialName("orders_title")
-        val ordersTitle: LocalizedText = localized(
-            en = "&6Orders",
-            ru = "&6Заказы"
-        ),
+        val ordersTitle: LocalizedText = localized(en = "&6Orders", ru = "&6Заказы"),
         @SerialName("my_orders_title")
-        val myOrdersTitle: LocalizedText = localized(
-            en = "&6My orders",
-            ru = "&6Мои заказы"
-        ),
+        val myOrdersTitle: LocalizedText = localized(en = "&6My orders", ru = "&6Мои заказы"),
         @SerialName("items_title")
-        val itemsTitle: LocalizedText = localized(
-            en = "&6What do you need?",
-            ru = "&6Что вам нужно?"
-        ),
+        val itemsTitle: LocalizedText = localized(en = "&6What do you need?", ru = "&6Что вам нужно?"),
         @SerialName("order_title")
-        val orderTitle: LocalizedText = localized(
-            en = "&6Order #%order_id%",
-            ru = "&6Заказ №%order_id%"
-        ),
+        val orderTitle: LocalizedText = localized(en = "&6Order #%order_id%", ru = "&6Заказ №%order_id%"),
         @SerialName("storage_title")
-        val storageTitle: LocalizedText = localized(
-            en = "&6Delivered items",
-            ru = "&6Принесённые предметы"
-        ),
+        val storageTitle: LocalizedText = localized(en = "&6Delivered items", ru = "&6Принесённые предметы"),
         @SerialName("cancel_title")
-        val cancelTitle: LocalizedText = localized(
-            en = "&6Cancel the order?",
-            ru = "&6Отменить заказ?"
-        ),
+        val cancelTitle: LocalizedText = localized(en = "&6Cancel the order?", ru = "&6Отменить заказ?"),
         @SerialName("previous_page")
-        val previousPage: LocalizedText = localized(
-            en = "&6Previous",
-            ru = "&6Раньше"
-        ),
+        val previousPage: LocalizedText = localized(en = "&6Previous", ru = "&6Раньше"),
         @SerialName("next_page")
-        val nextPage: LocalizedText = localized(
-            en = "&6Next",
-            ru = "&6Дальше"
-        ),
+        val nextPage: LocalizedText = localized(en = "&6Next", ru = "&6Дальше"),
         @SerialName("page")
-        val page: LocalizedText = localized(
-            en = "&7Page %page% of %pages%",
-            ru = "&7Страница %page% из %pages%"
-        ),
+        val page: LocalizedText = localized(en = "&7Page %page% of %pages%", ru = "&7Страница %page% из %pages%"),
         @SerialName("back")
-        val back: LocalizedText = localized(
-            en = "&6Back",
-            ru = "&6Назад"
-        ),
+        val back: LocalizedText = localized(en = "&6Back", ru = "&6Назад"),
         @SerialName("refresh")
-        val refresh: LocalizedText = localized(
-            en = "&6Refresh",
-            ru = "&6Обновить"
-        ),
+        val refresh: LocalizedText = localized(en = "&6Refresh", ru = "&6Обновить"),
         @SerialName("create")
-        val create: LocalizedText = localized(
-            en = "&6New order",
-            ru = "&6Новый заказ"
-        ),
+        val create: LocalizedText = localized(en = "&6New order", ru = "&6Новый заказ"),
         @SerialName("create_hint")
         val createHint: LocalizedText = localized(
             en = "&7Pick an item, its amount and the reward",
             ru = "&7Выберите предмет, количество и награду"
         ),
         @SerialName("my_orders")
-        val myOrders: LocalizedText = localized(
-            en = "&6My orders",
-            ru = "&6Мои заказы"
-        ),
+        val myOrders: LocalizedText = localized(en = "&6My orders", ru = "&6Мои заказы"),
         @SerialName("storage")
-        val storage: LocalizedText = localized(
-            en = "&6Delivered items",
-            ru = "&6Принесённые предметы"
-        ),
+        val storage: LocalizedText = localized(en = "&6Delivered items", ru = "&6Принесённые предметы"),
         @SerialName("storage_hint")
         val storageHint: LocalizedText = localized(
             en = "&7Items wait here with no time limit",
             ru = "&7Предметы лежат здесь без срока"
         ),
         @SerialName("search")
-        val search: LocalizedText = localized(
-            en = "&6Search",
-            ru = "&6Поиск"
-        ),
+        val search: LocalizedText = localized(en = "&6Search", ru = "&6Поиск"),
         @SerialName("search_hint")
         val searchHint: LocalizedText = localized(
             en = "&#d6a213LMB &#18dbd1- find an item or a player",
             ru = "&#d6a213ЛКМ &#18dbd1- найти предмет или игрока"
         ),
         @SerialName("search_query")
-        val searchQuery: LocalizedText = localized(
-            en = "&7Now: &#d6a213%query%",
-            ru = "&7Сейчас: &#d6a213%query%"
-        ),
+        val searchQuery: LocalizedText = localized(en = "&7Now: &#d6a213%query%", ru = "&7Сейчас: &#d6a213%query%"),
         @SerialName("own_item_hint")
         val ownItemHint: LocalizedText = localized(
             en = "&7Or click an item in your inventory",
@@ -138,88 +90,43 @@ data class PluginTranslation(
             ru = "&#d6a213ПКМ &#18dbd1- сбросить"
         ),
         @SerialName("empty")
-        val empty: LocalizedText = localized(
-            en = "&7Nothing here yet",
-            ru = "&7Здесь пока пусто"
-        )
+        val empty: LocalizedText = localized(en = "&7Nothing here yet", ru = "&7Здесь пока пусто")
     )
 
     @Serializable
     data class Sort(
         @SerialName("title")
-        val title: LocalizedText = localized(
-            en = "&6Sorting",
-            ru = "&6Сортировка"
-        ),
+        val title: LocalizedText = localized(en = "&6Sorting", ru = "&6Сортировка"),
         @SerialName("newest")
-        val newest: LocalizedText = localized(
-            en = "Newest",
-            ru = "Сначала новые"
-        ),
+        val newest: LocalizedText = localized(en = "Newest", ru = "Сначала новые"),
         @SerialName("ending")
-        val ending: LocalizedText = localized(
-            en = "Ending soon",
-            ru = "Скоро истекают"
-        ),
+        val ending: LocalizedText = localized(en = "Ending soon", ru = "Скоро истекают"),
         @SerialName("reward")
-        val reward: LocalizedText = localized(
-            en = "Highest reward",
-            ru = "Самая большая награда"
-        ),
+        val reward: LocalizedText = localized(en = "Highest reward", ru = "Самая большая награда"),
         @SerialName("price_per_item")
-        val pricePerItem: LocalizedText = localized(
-            en = "Best price per item",
-            ru = "Дороже за штуку"
-        ),
+        val pricePerItem: LocalizedText = localized(en = "Best price per item", ru = "Дороже за штуку"),
         @SerialName("delivered")
-        val delivered: LocalizedText = localized(
-            en = "Most delivered",
-            ru = "Больше всего принесено"
-        ),
+        val delivered: LocalizedText = localized(en = "Most delivered", ru = "Больше всего принесено"),
         @SerialName("name_ascending")
-        val nameAscending: LocalizedText = localized(
-            en = "Name A-Z",
-            ru = "Название А-Я"
-        ),
+        val nameAscending: LocalizedText = localized(en = "Name A-Z", ru = "Название А-Я"),
         @SerialName("name_descending")
-        val nameDescending: LocalizedText = localized(
-            en = "Name Z-A",
-            ru = "Название Я-А"
-        )
+        val nameDescending: LocalizedText = localized(en = "Name Z-A", ru = "Название Я-А")
     )
 
     @Serializable
     data class Category(
         @SerialName("title")
-        val title: LocalizedText = localized(
-            en = "&6Category",
-            ru = "&6Категория"
-        ),
+        val title: LocalizedText = localized(en = "&6Category", ru = "&6Категория"),
         @SerialName("all")
-        val all: LocalizedText = localized(
-            en = "All",
-            ru = "Все"
-        ),
+        val all: LocalizedText = localized(en = "All", ru = "Все"),
         @SerialName("blocks")
-        val blocks: LocalizedText = localized(
-            en = "Blocks",
-            ru = "Блоки"
-        ),
+        val blocks: LocalizedText = localized(en = "Blocks", ru = "Блоки"),
         @SerialName("food")
-        val food: LocalizedText = localized(
-            en = "Food",
-            ru = "Еда"
-        ),
+        val food: LocalizedText = localized(en = "Food", ru = "Еда"),
         @SerialName("equipment")
-        val equipment: LocalizedText = localized(
-            en = "Tools and armor",
-            ru = "Инструменты и броня"
-        ),
+        val equipment: LocalizedText = localized(en = "Tools and armor", ru = "Инструменты и броня"),
         @SerialName("materials")
-        val materials: LocalizedText = localized(
-            en = "Other",
-            ru = "Остальное"
-        )
+        val materials: LocalizedText = localized(en = "Other", ru = "Остальное")
     )
 
     @Serializable
@@ -230,10 +137,7 @@ data class PluginTranslation(
             ru = "&7Заказчик: &#d6a213%customer%"
         ),
         @SerialName("server")
-        val server: LocalizedText = localized(
-            en = "Server",
-            ru = "Сервер"
-        ),
+        val server: LocalizedText = localized(en = "Server", ru = "Сервер"),
         @SerialName("progress")
         val progress: LocalizedText = localized(
             en = "&7Delivered: &#d6a213%delivered% &7of &#d6a213%amount%",
@@ -250,10 +154,7 @@ data class PluginTranslation(
             ru = "&7Осталось выплатить: &#d6a213%money%"
         ),
         @SerialName("time_left")
-        val timeLeft: LocalizedText = localized(
-            en = "&7Time left: &#d6a213%time%",
-            ru = "&7Осталось: &#d6a213%time%"
-        ),
+        val timeLeft: LocalizedText = localized(en = "&7Time left: &#d6a213%time%", ru = "&7Осталось: &#d6a213%time%"),
         @SerialName("open_hint")
         val openHint: LocalizedText = localized(
             en = "&#d6a213LMB &#18dbd1- open",
@@ -275,20 +176,11 @@ data class PluginTranslation(
             ru = "&#d6a213Shift+ЛКМ &#18dbd1- взять всё, что поместится"
         ),
         @SerialName("deliver_stack")
-        val deliverStack: LocalizedText = localized(
-            en = "&6Deliver a stack",
-            ru = "&6Сдать стак"
-        ),
+        val deliverStack: LocalizedText = localized(en = "&6Deliver a stack", ru = "&6Сдать стак"),
         @SerialName("deliver_all")
-        val deliverAll: LocalizedText = localized(
-            en = "&6Deliver everything",
-            ru = "&6Сдать всё"
-        ),
+        val deliverAll: LocalizedText = localized(en = "&6Deliver everything", ru = "&6Сдать всё"),
         @SerialName("deliver_amount")
-        val deliverAmount: LocalizedText = localized(
-            en = "&6Deliver some",
-            ru = "&6Сдать часть"
-        ),
+        val deliverAmount: LocalizedText = localized(en = "&6Deliver some", ru = "&6Сдать часть"),
         @SerialName("deliver_pay")
         val deliverPay: LocalizedText = localized(
             en = "&7You hand in &#d6a213%amount% &7and get &#d6a213%money%",
@@ -300,98 +192,53 @@ data class PluginTranslation(
             ru = "&7У вас нет таких предметов"
         ),
         @SerialName("cancel")
-        val cancel: LocalizedText = localized(
-            en = "&cCancel the order",
-            ru = "&cОтменить заказ"
-        ),
+        val cancel: LocalizedText = localized(en = "&cCancel the order", ru = "&cОтменить заказ"),
         @SerialName("cancel_refund")
         val cancelRefund: LocalizedText = localized(
             en = "&7You get back &#d6a213%money%&7, delivered items stay yours",
             ru = "&7Вернётся &#d6a213%money%&7, принесённое останется вам"
         ),
         @SerialName("confirm")
-        val confirm: LocalizedText = localized(
-            en = "&aYes, cancel",
-            ru = "&aДа, отменить"
-        ),
+        val confirm: LocalizedText = localized(en = "&aYes, cancel", ru = "&aДа, отменить"),
         @SerialName("decline")
-        val decline: LocalizedText = localized(
-            en = "&cNo, keep it",
-            ru = "&cНет, оставить"
-        )
+        val decline: LocalizedText = localized(en = "&cNo, keep it", ru = "&cНет, оставить")
     )
 
     @Serializable
     data class Form(
         @SerialName("search_title")
-        val searchTitle: LocalizedText = localized(
-            en = "Search",
-            ru = "Поиск"
-        ),
+        val searchTitle: LocalizedText = localized(en = "Search", ru = "Поиск"),
         @SerialName("search_label")
-        val searchLabel: LocalizedText = localized(
-            en = "Item or player",
-            ru = "Предмет или игрок"
-        ),
+        val searchLabel: LocalizedText = localized(en = "Item or player", ru = "Предмет или игрок"),
         @SerialName("order_title")
-        val orderTitle: LocalizedText = localized(
-            en = "New order",
-            ru = "Новый заказ"
-        ),
+        val orderTitle: LocalizedText = localized(en = "New order", ru = "Новый заказ"),
         @SerialName("amount_label")
-        val amountLabel: LocalizedText = localized(
-            en = "Amount, %min%-%max%",
-            ru = "Количество, %min%-%max%"
-        ),
+        val amountLabel: LocalizedText = localized(en = "Amount, %min%-%max%", ru = "Количество, %min%-%max%"),
         @SerialName("reward_label")
         val rewardLabel: LocalizedText = localized(
             en = "Reward for the whole order, %min%-%max%",
             ru = "Награда за весь заказ, %min%-%max%"
         ),
         @SerialName("deliver_title")
-        val deliverTitle: LocalizedText = localized(
-            en = "Delivery",
-            ru = "Сдача"
-        ),
+        val deliverTitle: LocalizedText = localized(en = "Delivery", ru = "Сдача"),
         @SerialName("deliver_label")
-        val deliverLabel: LocalizedText = localized(
-            en = "How many items",
-            ru = "Сколько предметов"
-        ),
+        val deliverLabel: LocalizedText = localized(en = "How many items", ru = "Сколько предметов"),
         @SerialName("submit")
-        val submit: LocalizedText = localized(
-            en = "Confirm",
-            ru = "Готово"
-        ),
+        val submit: LocalizedText = localized(en = "Confirm", ru = "Готово"),
         @SerialName("cancel")
-        val cancel: LocalizedText = localized(
-            en = "Back",
-            ru = "Назад"
-        )
+        val cancel: LocalizedText = localized(en = "Back", ru = "Назад")
     )
 
     @Serializable
     data class Time(
         @SerialName("days_hours")
-        val daysHours: LocalizedText = localized(
-            en = "%days%d %hours%h",
-            ru = "%days% дн. %hours% ч."
-        ),
+        val daysHours: LocalizedText = localized(en = "%days%d %hours%h", ru = "%days% дн. %hours% ч."),
         @SerialName("hours_minutes")
-        val hoursMinutes: LocalizedText = localized(
-            en = "%hours%h %minutes%m",
-            ru = "%hours% ч. %minutes% мин."
-        ),
+        val hoursMinutes: LocalizedText = localized(en = "%hours%h %minutes%m", ru = "%hours% ч. %minutes% мин."),
         @SerialName("minutes")
-        val minutes: LocalizedText = localized(
-            en = "%minutes%m",
-            ru = "%minutes% мин."
-        ),
+        val minutes: LocalizedText = localized(en = "%minutes%m", ru = "%minutes% мин."),
         @SerialName("seconds")
-        val seconds: LocalizedText = localized(
-            en = "%seconds%s",
-            ru = "%seconds% сек."
-        )
+        val seconds: LocalizedText = localized(en = "%seconds%s", ru = "%seconds% сек.")
     )
 
     @Serializable
@@ -470,15 +317,9 @@ data class PluginTranslation(
     @Serializable
     data class Reload(
         @SerialName("started")
-        val started: LocalizedText = prefixed(
-            en = "&#dbbb18Reloading the plugin",
-            ru = "&#dbbb18Перезагрузка плагина"
-        ),
+        val started: LocalizedText = prefixed(en = "&#dbbb18Reloading the plugin", ru = "&#dbbb18Перезагрузка плагина"),
         @SerialName("completed")
-        val completed: LocalizedText = prefixed(
-            en = "&#42f596Reload complete",
-            ru = "&#42f596Перезагрузка завершена"
-        )
+        val completed: LocalizedText = prefixed(en = "&#42f596Reload complete", ru = "&#42f596Перезагрузка завершена")
     )
 
     @Serializable
@@ -494,10 +335,7 @@ data class PluginTranslation(
             ru = "&#f55442Эта команда только для игроков"
         ),
         @SerialName("wrong_usage")
-        val wrongUsage: LocalizedText = prefixed(
-            en = "&#f55442Wrong usage",
-            ru = "&#f55442Неверное использование"
-        ),
+        val wrongUsage: LocalizedText = prefixed(en = "&#f55442Wrong usage", ru = "&#f55442Неверное использование"),
         @SerialName("item_not_allowed")
         val itemNotAllowed: LocalizedText = prefixed(
             en = "&#f55442This item can't be ordered",
@@ -514,10 +352,7 @@ data class PluginTranslation(
             ru = "&#f55442Награда должна быть от %min% до %max%"
         ),
         @SerialName("invalid_number")
-        val invalidNumber: LocalizedText = prefixed(
-            en = "&#f55442This is not a number",
-            ru = "&#f55442Это не число"
-        ),
+        val invalidNumber: LocalizedText = prefixed(en = "&#f55442This is not a number", ru = "&#f55442Это не число"),
         @SerialName("economy_unavailable")
         val economyUnavailable: LocalizedText = prefixed(
             en = "&#f55442The economy is unavailable",
@@ -534,10 +369,7 @@ data class PluginTranslation(
             ru = "&#f55442У вас нет нужных предметов"
         ),
         @SerialName("not_owner")
-        val notOwner: LocalizedText = prefixed(
-            en = "&#f55442This is not your order",
-            ru = "&#f55442Это не ваш заказ"
-        ),
+        val notOwner: LocalizedText = prefixed(en = "&#f55442This is not your order", ru = "&#f55442Это не ваш заказ"),
         @SerialName("payout_failed")
         val payoutFailed: LocalizedText = prefixed(
             en = "&#f55442The payment failed, your items are in /orders storage",

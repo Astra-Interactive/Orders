@@ -4,32 +4,32 @@ import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.component.PlaceholderReplacement
 import ru.astrainteractive.astralibs.localization.component.replace
 import ru.astrainteractive.astralibs.localization.component.replaceAll
+import ru.astrainteractive.astraorders.core.settings.model.PluginTranslation
 import ru.astrainteractive.astraorders.data.dao.order.model.Order
 import ru.astrainteractive.astraorders.data.dao.order.util.computeRefund
 import ru.astrainteractive.astraorders.data.dao.order.util.toText
-import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.order.api.util.resolveCustomerName
 import ru.astrainteractive.astraorders.order.api.util.toText
 import java.math.RoundingMode
-
-private const val CENTS_SCALE = 2
+import kotlin.time.Instant
 
 private fun Order.computePriceText(): String {
+    val centsScale = 2
     return reward.cents.toBigDecimal()
-        .movePointLeft(CENTS_SCALE)
+        .movePointLeft(centsScale)
         .divide(
             amount.toBigDecimal(),
-            CENTS_SCALE,
+            centsScale,
             RoundingMode.HALF_UP
         )
         .stripTrailingZeros()
         .toPlainString()
 }
 
-internal fun MenuContext.createOrderLore(order: Order): List<LocalizableComponent> {
+internal fun buildOrderLore(order: Order, translation: PluginTranslation, now: Instant): List<LocalizableComponent> {
     val info = translation.orderInfo
     return listOf(
-        info.customer.replace("%customer%", order.customer.toDisplayName(translation)),
+        info.customer.replace("%customer%", resolveCustomerName(order.customer, translation)),
         info.progress.replaceAll(
             PlaceholderReplacement.plain("%delivered%", "${order.acceptedAmount}"),
             PlaceholderReplacement.plain("%amount%", "${order.amount}")
@@ -39,6 +39,6 @@ internal fun MenuContext.createOrderLore(order: Order): List<LocalizableComponen
             PlaceholderReplacement.plain("%price%", order.computePriceText())
         ),
         info.rewardLeft.replace("%money%", order.computeRefund().toText()),
-        info.timeLeft.replace("%time%", order.expiresAt.minus(clock.now()).toText(translation.time))
+        info.timeLeft.replace("%time%", order.expiresAt.minus(now).toText(translation.time))
     )
 }

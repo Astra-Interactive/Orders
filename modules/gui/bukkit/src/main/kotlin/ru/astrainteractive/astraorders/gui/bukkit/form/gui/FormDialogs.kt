@@ -13,11 +13,10 @@ import ru.astrainteractive.astraorders.data.dao.order.util.toMoney
 import ru.astrainteractive.astraorders.data.dao.order.util.toText
 import ru.astrainteractive.astraorders.gui.api.form.component.FormComponent
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
-import ru.astrainteractive.astraorders.gui.api.router.util.findSearch
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.form.model.FormText
-import ru.astrainteractive.astraorders.gui.bukkit.form.util.createDialog
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.gui.bukkit.form.util.buildDialog
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 
 internal class FormDialogs(
     private val context: MenuContext,
@@ -27,7 +26,7 @@ internal class FormDialogs(
 ) {
     private val form get() = context.translation.form
 
-    private fun createText(title: LocalizableComponent, body: List<LocalizableComponent>): FormText {
+    private fun buildText(title: LocalizableComponent, body: List<LocalizableComponent>): FormText {
         return FormText(
             title = context.render(title),
             body = body.map(context::render),
@@ -36,7 +35,7 @@ internal class FormDialogs(
         )
     }
 
-    private fun createInput(
+    private fun buildInput(
         key: String,
         label: LocalizableComponent,
         initial: String
@@ -53,14 +52,18 @@ internal class FormDialogs(
 
     private fun DialogResponseView.readText(key: String): String = getText(key).orEmpty()
 
-    fun createSearch(route: GuiRouter.Route.SearchForm): Dialog {
-        return createDialog(
-            text = createText(form.searchTitle, emptyList()),
+    fun buildSearch(route: GuiRouter.Route.SearchForm): Dialog {
+        val search = when (val origin = route.origin) {
+            is GuiRouter.Route.Orders -> origin.query.search
+            is GuiRouter.Route.Items -> origin.query.search
+            else -> null
+        }
+        return buildText(form.searchTitle, emptyList()).buildDialog(
             inputs = listOf(
-                createInput(
+                buildInput(
                     key = SEARCH_KEY,
                     label = form.searchLabel,
-                    initial = route.origin.findSearch().orEmpty()
+                    initial = search.orEmpty()
                 )
             ),
             submitCallback = { response, _ -> follow { component.submitSearch(route, response.readText(SEARCH_KEY)) } },
@@ -68,7 +71,7 @@ internal class FormDialogs(
         )
     }
 
-    fun createOrder(route: GuiRouter.Route.OrderForm): Dialog {
+    fun buildOrder(route: GuiRouter.Route.OrderForm): Dialog {
         val limits = context.config.order
         val amountLabel = form.amountLabel.replaceAll(
             PlaceholderReplacement.plain("%min%", "${limits.minAmount}"),
@@ -78,15 +81,15 @@ internal class FormDialogs(
             PlaceholderReplacement.plain("%min%", limits.minReward.toMoney().toText()),
             PlaceholderReplacement.plain("%max%", limits.maxReward.toMoney().toText())
         )
-        return createDialog(
-            text = createText(form.orderTitle, listOf(context.itemCatalog.toDisplayName(route.item))),
+        val itemName = resolveItemName(route.item, context.itemCatalog.findItem(route.item))
+        return buildText(form.orderTitle, listOf(itemName)).buildDialog(
             inputs = listOf(
-                createInput(
+                buildInput(
                     key = AMOUNT_KEY,
                     label = amountLabel,
                     initial = route.amount
                 ),
-                createInput(
+                buildInput(
                     key = REWARD_KEY,
                     label = rewardLabel,
                     initial = route.reward
@@ -105,11 +108,10 @@ internal class FormDialogs(
         )
     }
 
-    fun createDelivery(route: GuiRouter.Route.DeliveryForm): Dialog {
-        return createDialog(
-            text = createText(form.deliverTitle, emptyList()),
+    fun buildDelivery(route: GuiRouter.Route.DeliveryForm): Dialog {
+        return buildText(form.deliverTitle, emptyList()).buildDialog(
             inputs = listOf(
-                createInput(
+                buildInput(
                     key = AMOUNT_KEY,
                     label = form.deliverLabel,
                     initial = ""
@@ -122,7 +124,7 @@ internal class FormDialogs(
         )
     }
 
-    fun createCancellation(route: GuiRouter.Route.CancellationForm): Dialog {
+    fun buildCancellation(route: GuiRouter.Route.CancellationForm): Dialog {
         val info = context.translation.orderInfo
         val text = FormText(
             title = context.render(context.translation.menu.cancelTitle),
@@ -130,8 +132,7 @@ internal class FormDialogs(
             submit = context.render(info.confirm),
             cancel = context.render(info.decline)
         )
-        return createDialog(
-            text = text,
+        return text.buildDialog(
             inputs = emptyList(),
             submitCallback = { _, _ -> follow { component.submitCancellation(route) } },
             cancelCallback = { _, _ -> router.navigate(route.origin) }

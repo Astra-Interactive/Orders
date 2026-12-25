@@ -36,11 +36,11 @@ internal class ExposedStoredItemRepository(
                 }
             }
             Result.success(value)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (throwable: Throwable) {
-            error(throwable) { "$tag: Error during execution" }
-            Result.failure(OrderStorageError.QueryFailed(throwable))
+        } catch (t: CancellationException) {
+            throw t
+        } catch (t: Throwable) {
+            error(t) { "$tag: Error during execution" }
+            Result.failure(OrderStorageError.QueryFailed(t))
         }
     }
 

@@ -9,6 +9,8 @@ value class Money(val cents: Long) : Comparable<Money> {
     }
 
     companion object {
+        const val SCALE = 2
+
         val Zero = Money(0)
     }
 }

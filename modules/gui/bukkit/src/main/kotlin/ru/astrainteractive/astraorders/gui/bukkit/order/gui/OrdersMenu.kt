@@ -13,23 +13,23 @@ import ru.astrainteractive.astralibs.menu.inventory.model.InventorySize
 import ru.astrainteractive.astralibs.menu.layout.mapSlotsNotNullIndexed
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astraorders.data.dao.order.model.Order
-import ru.astrainteractive.astraorders.gui.api.item.util.createItemsQuery
+import ru.astrainteractive.astraorders.gui.api.item.util.buildItemsQuery
 import ru.astrainteractive.astraorders.gui.api.order.component.OrdersComponent
-import ru.astrainteractive.astraorders.gui.api.order.util.createOrdersQuery
+import ru.astrainteractive.astraorders.gui.api.order.util.buildOrdersQuery
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.model.MenuSlotKey
-import ru.astrainteractive.astraorders.gui.bukkit.order.util.createOrderLore
+import ru.astrainteractive.astraorders.gui.bukkit.order.util.buildOrderLore
 import ru.astrainteractive.astraorders.gui.bukkit.slot.button
 import ru.astrainteractive.astraorders.gui.bukkit.slot.nextPageButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.optionButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.previousPageButton
 import ru.astrainteractive.astraorders.gui.bukkit.slot.searchButton
-import ru.astrainteractive.astraorders.gui.bukkit.util.createCategoryOptions
-import ru.astrainteractive.astraorders.gui.bukkit.util.createSortOptions
+import ru.astrainteractive.astraorders.gui.bukkit.util.buildCategoryOptions
+import ru.astrainteractive.astraorders.gui.bukkit.util.buildSortOptions
 import ru.astrainteractive.astraorders.gui.bukkit.util.toItemStack
 import ru.astrainteractive.astraorders.gui.bukkit.util.toPagedLayout
-import ru.astrainteractive.astraorders.order.api.util.toDisplayName
+import ru.astrainteractive.astraorders.order.api.util.resolveItemName
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 
 internal class OrdersMenu(
@@ -49,9 +49,7 @@ internal class OrdersMenu(
         MenuSlotKey.NEXT
     ).toPagedLayout()
 
-    override val menuScope: CoroutineScope = CoroutineFeature
-        .Default(context.dispatchers.Main)
-        .withTimings()
+    override val menuScope: CoroutineScope = CoroutineFeature.Default(context.dispatchers.Main).withTimings()
 
     override val childComponents: List<CoroutineScope> = listOf(component)
 
@@ -92,7 +90,7 @@ internal class OrdersMenu(
             index = layout.firstIndexOf(MenuSlotKey.SORT),
             view = context.config.buttons.sort,
             title = context.translation.sort.title,
-            options = createSortOptions(context.translation, component.model.value.query.sort),
+            options = context.translation.buildSortOptions(component.model.value.query.sort),
             click = { e ->
                 playClick()
                 component.onSortSwitched(e.isRightClick)
@@ -104,7 +102,7 @@ internal class OrdersMenu(
             index = layout.firstIndexOf(MenuSlotKey.CATEGORY),
             view = context.config.buttons.category,
             title = context.translation.category.title,
-            options = createCategoryOptions(context.translation, component.model.value.query.category),
+            options = context.translation.buildCategoryOptions(component.model.value.query.category),
             click = { e ->
                 playClick()
                 component.onCategorySwitched(e.isRightClick)
@@ -116,7 +114,7 @@ internal class OrdersMenu(
             index = layout.firstIndexOf(MenuSlotKey.CREATE),
             item = context.config.buttons.create.toItemStack(),
             lines = listOf(context.translation.menu.create, context.translation.menu.createHint),
-            click = { router.navigate(GuiRouter.Route.Items(context.player, createItemsQuery())) }
+            click = { router.navigate(GuiRouter.Route.Items(context.player, buildItemsQuery())) }
         )
 
     private val allOrdersButton: InventorySlot
@@ -125,7 +123,7 @@ internal class OrdersMenu(
             item = context.config.buttons.back.toItemStack(),
             lines = listOf(context.translation.menu.back),
             click = {
-                val query = createOrdersQuery(search = null, isOwn = false)
+                val query = buildOrdersQuery(search = null, isOwn = false)
                 router.navigate(GuiRouter.Route.Orders(context.player, query))
             }
         )
@@ -136,7 +134,7 @@ internal class OrdersMenu(
             item = context.config.buttons.myOrders.toItemStack(),
             lines = listOf(context.translation.menu.myOrders),
             click = {
-                val query = createOrdersQuery(search = null, isOwn = true)
+                val query = buildOrdersQuery(search = null, isOwn = true)
                 router.navigate(GuiRouter.Route.Orders(context.player, query))
             }
         )
@@ -164,7 +162,7 @@ internal class OrdersMenu(
         get() = layout.mapSlotsNotNullIndexed(MenuSlotKey.CONTENT) { orderIndex, slotIndex ->
             component.model.value.orders
                 .getOrNull(orderIndex)
-                ?.let { order -> createOrderSlot(order, slotIndex) }
+                ?.let { order -> buildOrderSlot(order, slotIndex) }
         }
 
     private fun playClick() {
@@ -185,22 +183,25 @@ internal class OrdersMenu(
         router.navigate(GuiRouter.Route.SearchForm(context.player, route))
     }
 
-    private fun open(order: Order) {
-        val orderRoute = GuiRouter.Route.Order(
-            player = context.player,
-            orderId = order.id,
-            origin = route
+    private fun buildOrderSlot(order: Order, index: Int): InventorySlot {
+        val name = resolveItemName(order.item, context.itemCatalog.findItem(order.item))
+        val orderLore = buildOrderLore(
+            order = order,
+            translation = context.translation,
+            now = context.clock.now()
         )
-        router.navigate(orderRoute)
-    }
-
-    private fun createOrderSlot(order: Order, index: Int): InventorySlot {
-        val name = context.itemCatalog.toDisplayName(order.item)
         return context.button(
             index = index,
             item = order.item.toItemStack(),
-            lines = listOf(name) + context.createOrderLore(order) + context.translation.orderInfo.openHint,
-            click = { open(order) }
+            lines = listOf(name) + orderLore + context.translation.orderInfo.openHint,
+            click = {
+                val orderRoute = GuiRouter.Route.Order(
+                    player = context.player,
+                    orderId = order.id,
+                    origin = route
+                )
+                router.navigate(orderRoute)
+            }
         )
     }
 
