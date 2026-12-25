@@ -11,7 +11,7 @@ dependencies {
     implementation(libs.klibs.mikro.core)
     implementation(libs.kotlin.coroutines.core)
     implementation(libs.minecraft.astralibs.core)
-    implementation(libs.minecraft.astralibs.core.bukkit)
+    implementation(libs.minecraft.astralibs.bukkit.core)
     implementation(projects.modules.core)
     implementation(projects.modules.data.dao)
     implementation(projects.modules.order.api)
