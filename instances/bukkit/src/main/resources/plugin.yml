@@ -7,7 +7,7 @@ authors: [ "${authors}" ]
 author: "${author}"
 website: "${url}"
 api-version: 1.21.7
-softdepend: [ Vault, Essentials, PlaceholderAPI ]
+softdepend: [ Vault, Essentials, PlaceholderAPI, ItemsAdder ]
 libraries: ${libraries}
 permissions:
   astra_orders.use:

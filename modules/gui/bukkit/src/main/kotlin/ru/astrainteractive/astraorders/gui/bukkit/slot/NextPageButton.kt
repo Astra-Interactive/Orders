@@ -4,18 +4,19 @@ import ru.astrainteractive.astralibs.localization.component.PlaceholderReplaceme
 import ru.astrainteractive.astralibs.localization.component.replaceAll
 import ru.astrainteractive.astralibs.menu.clicker.Click
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
+import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
-import ru.astrainteractive.astraorders.gui.bukkit.util.toItemStack
 
 internal fun MenuContext.nextPageButton(
     index: Int,
+    buttonItemResolver: ButtonItemResolver,
     page: Int,
     pages: Int,
     click: Click
 ): InventorySlot {
     return button(
         index = index,
-        item = config.buttons.next.toItemStack(),
+        item = buttonItemResolver.resolve(config.buttons.next),
         lines = listOf(
             translation.menu.nextPage,
             translation.menu.page.replaceAll(

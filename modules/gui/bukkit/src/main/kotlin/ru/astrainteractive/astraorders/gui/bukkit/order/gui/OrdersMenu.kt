@@ -17,6 +17,7 @@ import ru.astrainteractive.astraorders.gui.api.item.util.buildItemsQuery
 import ru.astrainteractive.astraorders.gui.api.order.component.OrdersComponent
 import ru.astrainteractive.astraorders.gui.api.order.util.buildOrdersQuery
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
+import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.model.MenuSlotKey
 import ru.astrainteractive.astraorders.gui.bukkit.order.util.buildOrderLore
@@ -35,7 +36,8 @@ import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 internal class OrdersMenu(
     private val context: MenuContext,
     private val component: OrdersComponent,
-    private val router: GuiRouter
+    private val router: GuiRouter,
+    private val buttonItemResolver: ButtonItemResolver
 ) : InventoryMenu() {
     private val layout = listOf(
         MenuSlotKey.PREVIOUS,
@@ -65,6 +67,7 @@ internal class OrdersMenu(
     private val previousPageButton: InventorySlot
         get() = context.previousPageButton(
             index = layout.firstIndexOf(MenuSlotKey.PREVIOUS),
+            buttonItemResolver = buttonItemResolver,
             page = component.model.value.query.page - 1,
             pages = component.model.value.pages,
             click = { onPageClicked(-1) }
@@ -73,6 +76,7 @@ internal class OrdersMenu(
     private val nextPageButton: InventorySlot
         get() = context.nextPageButton(
             index = layout.firstIndexOf(MenuSlotKey.NEXT),
+            buttonItemResolver = buttonItemResolver,
             page = component.model.value.query.page + 1,
             pages = component.model.value.pages,
             click = { onPageClicked(1) }
@@ -81,6 +85,7 @@ internal class OrdersMenu(
     private val searchButton: InventorySlot
         get() = context.searchButton(
             index = layout.firstIndexOf(MenuSlotKey.SEARCH),
+            buttonItemResolver = buttonItemResolver,
             search = component.model.value.query.search,
             click = ::onSearchClicked
         )
@@ -88,6 +93,7 @@ internal class OrdersMenu(
     private val sortButton: InventorySlot
         get() = context.optionButton(
             index = layout.firstIndexOf(MenuSlotKey.SORT),
+            buttonItemResolver = buttonItemResolver,
             view = context.config.buttons.sort,
             title = context.translation.sort.title,
             options = context.translation.buildSortOptions(component.model.value.query.sort),
@@ -100,6 +106,7 @@ internal class OrdersMenu(
     private val categoryButton: InventorySlot
         get() = context.optionButton(
             index = layout.firstIndexOf(MenuSlotKey.CATEGORY),
+            buttonItemResolver = buttonItemResolver,
             view = context.config.buttons.category,
             title = context.translation.category.title,
             options = context.translation.buildCategoryOptions(component.model.value.query.category),
@@ -112,7 +119,7 @@ internal class OrdersMenu(
     private val createButton: InventorySlot
         get() = context.button(
             index = layout.firstIndexOf(MenuSlotKey.CREATE),
-            item = context.config.buttons.create.toItemStack(),
+            item = buttonItemResolver.resolve(context.config.buttons.create),
             lines = listOf(context.translation.menu.create, context.translation.menu.createHint),
             click = { router.navigate(GuiRouter.Route.Items(context.player, buildItemsQuery())) }
         )
@@ -120,7 +127,7 @@ internal class OrdersMenu(
     private val allOrdersButton: InventorySlot
         get() = context.button(
             index = layout.firstIndexOf(MenuSlotKey.MY_ORDERS),
-            item = context.config.buttons.back.toItemStack(),
+            item = buttonItemResolver.resolve(context.config.buttons.back),
             lines = listOf(context.translation.menu.back),
             click = {
                 val query = buildOrdersQuery(search = null, isOwn = false)
@@ -131,7 +138,7 @@ internal class OrdersMenu(
     private val myOrdersButton: InventorySlot
         get() = context.button(
             index = layout.firstIndexOf(MenuSlotKey.MY_ORDERS),
-            item = context.config.buttons.myOrders.toItemStack(),
+            item = buttonItemResolver.resolve(context.config.buttons.myOrders),
             lines = listOf(context.translation.menu.myOrders),
             click = {
                 val query = buildOrdersQuery(search = null, isOwn = true)
@@ -142,7 +149,7 @@ internal class OrdersMenu(
     private val storageButton: InventorySlot
         get() = context.button(
             index = layout.firstIndexOf(MenuSlotKey.STORAGE),
-            item = context.config.buttons.storage.toItemStack(),
+            item = buttonItemResolver.resolve(context.config.buttons.storage),
             lines = listOf(context.translation.menu.storage, context.translation.menu.storageHint),
             click = { router.navigate(GuiRouter.Route.Storage(context.player)) }
         )
@@ -150,7 +157,7 @@ internal class OrdersMenu(
     private val refreshButton: InventorySlot
         get() = context.button(
             index = layout.firstIndexOf(MenuSlotKey.REFRESH),
-            item = context.config.buttons.refresh.toItemStack(),
+            item = buttonItemResolver.resolve(context.config.buttons.refresh),
             lines = listOf(context.translation.menu.refresh),
             click = {
                 playClick()

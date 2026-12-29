@@ -25,6 +25,7 @@ import ru.astrainteractive.astraorders.data.dao.order.util.isOpenAt
 import ru.astrainteractive.astraorders.data.dao.order.util.toText
 import ru.astrainteractive.astraorders.gui.api.order.component.OrderComponent
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
+import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.model.MenuSlotKey
 import ru.astrainteractive.astraorders.gui.bukkit.order.util.buildOrderLore
@@ -40,7 +41,8 @@ internal class OrderMenu(
     private val context: MenuContext,
     private val route: GuiRouter.Route.Order,
     private val component: OrderComponent,
-    private val router: GuiRouter
+    private val router: GuiRouter,
+    private val buttonItemResolver: ButtonItemResolver
 ) : InventoryMenu() {
     private val layout = orderLayout()
 
@@ -55,18 +57,21 @@ internal class OrderMenu(
     )
 
     private val borderButtons: List<InventorySlot>
-        get() = layout.mapSlotsNotNull(MenuSlotKey.BORDER, context::borderButton)
+        get() = layout.mapSlotsNotNull(MenuSlotKey.BORDER) { index ->
+            context.borderButton(index = index, buttonItemResolver = buttonItemResolver)
+        }
 
     private val backButton: InventorySlot
         get() = context.backButton(
             index = layout.firstIndexOf(MenuSlotKey.BACK),
+            buttonItemResolver = buttonItemResolver,
             click = { router.navigate(route.origin) }
         )
 
     private val deliverAmountButton: InventorySlot
         get() = context.button(
             index = layout.firstIndexOf(MenuSlotKey.DELIVER_AMOUNT),
-            item = context.config.buttons.deliverAmount.toItemStack(),
+            item = buttonItemResolver.resolve(context.config.buttons.deliverAmount),
             lines = listOf(context.translation.orderInfo.deliverAmount),
             click = { router.navigate(GuiRouter.Route.DeliveryForm(context.player, route)) }
         )
@@ -107,7 +112,7 @@ internal class OrderMenu(
             setInventorySlot(
                 context.button(
                     index = layout.firstIndexOf(MenuSlotKey.CANCEL),
-                    item = context.config.buttons.cancel.toItemStack(),
+                    item = buttonItemResolver.resolve(context.config.buttons.cancel),
                     lines = listOf(info.cancel, info.cancelRefund.replace("%money%", refund)),
                     click = { router.navigate(GuiRouter.Route.CancellationForm(context.player, route)) }
                 )
@@ -119,7 +124,7 @@ internal class OrderMenu(
         setInventorySlot(
             context.button(
                 index = layout.firstIndexOf(MenuSlotKey.DELIVER_STACK),
-                item = context.config.buttons.deliverStack.toItemStack(),
+                item = buttonItemResolver.resolve(context.config.buttons.deliverStack),
                 lines = listOf(context.translation.orderInfo.deliverStack, buildDeliveryLine(order, stackAmount)),
                 click = { component.onDelivered(stackAmount) }
             )
@@ -129,7 +134,7 @@ internal class OrderMenu(
         setInventorySlot(
             context.button(
                 index = layout.firstIndexOf(MenuSlotKey.DELIVER_ALL),
-                item = context.config.buttons.deliverAll.toItemStack(),
+                item = buttonItemResolver.resolve(context.config.buttons.deliverAll),
                 lines = listOf(context.translation.orderInfo.deliverAll, buildDeliveryLine(order, allAmount)),
                 click = { component.onDelivered(allAmount) }
             )
