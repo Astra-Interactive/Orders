@@ -159,42 +159,53 @@ data class PluginConfig(
     @Serializable
     data class Buttons(
         @SerialName("back")
-        val back: Button = Button("REDSTONE_BLOCK"),
+        val back: Button = Button.Vanilla("REDSTONE_BLOCK"),
         @SerialName("previous")
-        val previous: Button = Button("ARROW"),
+        val previous: Button = Button.Vanilla("ARROW"),
         @SerialName("next")
-        val next: Button = Button("ARROW"),
+        val next: Button = Button.Vanilla("ARROW"),
         @SerialName("sort")
-        val sort: Button = Button("OBSERVER"),
+        val sort: Button = Button.Vanilla("OBSERVER"),
         @SerialName("category")
-        val category: Button = Button("COMPOSTER"),
+        val category: Button = Button.Vanilla("COMPOSTER"),
         @SerialName("search")
-        val search: Button = Button("OAK_SIGN"),
+        val search: Button = Button.Vanilla("OAK_SIGN"),
         @SerialName("create")
-        val create: Button = Button("WRITABLE_BOOK"),
+        val create: Button = Button.Vanilla("WRITABLE_BOOK"),
         @SerialName("my_orders")
-        val myOrders: Button = Button("PLAYER_HEAD"),
+        val myOrders: Button = Button.Vanilla("PLAYER_HEAD"),
         @SerialName("storage")
-        val storage: Button = Button("CHEST"),
+        val storage: Button = Button.Vanilla("CHEST"),
         @SerialName("refresh")
-        val refresh: Button = Button("SUNFLOWER"),
+        val refresh: Button = Button.Vanilla("SUNFLOWER"),
         @SerialName("deliver_stack")
-        val deliverStack: Button = Button("HOPPER"),
+        val deliverStack: Button = Button.Vanilla("HOPPER"),
         @SerialName("deliver_all")
-        val deliverAll: Button = Button("HOPPER_MINECART"),
+        val deliverAll: Button = Button.Vanilla("HOPPER_MINECART"),
         @SerialName("deliver_amount")
-        val deliverAmount: Button = Button("NAME_TAG"),
+        val deliverAmount: Button = Button.Vanilla("NAME_TAG"),
         @SerialName("cancel")
-        val cancel: Button = Button("BARRIER"),
+        val cancel: Button = Button.Vanilla("BARRIER"),
         @SerialName("border")
-        val border: Button = Button("BLACK_STAINED_GLASS_PANE")
+        val border: Button = Button.Vanilla("BLACK_STAINED_GLASS_PANE")
     )
 
     @Serializable
-    data class Button(
+    sealed interface Button {
+        @Serializable
         @SerialName("material")
-        val material: String,
-        @SerialName("custom_model_data")
-        val customModelData: Int = 0
-    )
+        data class Vanilla(
+            @SerialName("material")
+            val material: String,
+            @SerialName("custom_model_data")
+            val customModelData: Int = 0
+        ) : Button
+
+        @Serializable
+        @SerialName("items_adder")
+        data class ItemsAdder(
+            @SerialName("namespace_id")
+            val namespaceId: ItemsAdderId
+        ) : Button
+    }
 }

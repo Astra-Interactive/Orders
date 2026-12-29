@@ -10,6 +10,7 @@ import ru.astrainteractive.astraorders.core.settings.model.PluginPermission
 import ru.astrainteractive.astraorders.gui.api.action.api.SoundPlayer
 import ru.astrainteractive.astraorders.gui.api.di.GuiModule
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
+import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.form.gui.FormDialogs
 import ru.astrainteractive.astraorders.gui.bukkit.item.gui.ItemsMenu
@@ -23,7 +24,8 @@ internal class BukkitGuiRouter(
     private val coreModule: CoreModule,
     private val platformModule: OrderPlatformModule,
     private val guiModule: GuiModule,
-    private val soundPlayer: SoundPlayer
+    private val soundPlayer: SoundPlayer,
+    private val buttonItemResolver: ButtonItemResolver
 ) : GuiRouter {
     private fun openMenu(player: Player, menu: InventoryHolder) {
         player.openInventory(menu.inventory)
@@ -55,7 +57,8 @@ internal class BukkitGuiRouter(
                 val menu = OrdersMenu(
                     context = context,
                     component = guiModule.buildOrdersComponent(route),
-                    router = this
+                    router = this,
+                    buttonItemResolver = buttonItemResolver
                 )
                 openMenu(player, menu)
             }
@@ -64,7 +67,8 @@ internal class BukkitGuiRouter(
                 val menu = ItemsMenu(
                     context = context,
                     component = guiModule.buildItemsComponent(route),
-                    router = this
+                    router = this,
+                    buttonItemResolver = buttonItemResolver
                 )
                 openMenu(player, menu)
             }
@@ -73,7 +77,8 @@ internal class BukkitGuiRouter(
                 val menu = StorageMenu(
                     context = context,
                     component = guiModule.buildStorageComponent(route),
-                    router = this
+                    router = this,
+                    buttonItemResolver = buttonItemResolver
                 )
                 openMenu(player, menu)
             }
@@ -83,7 +88,8 @@ internal class BukkitGuiRouter(
                     context = context,
                     route = route,
                     component = guiModule.buildOrderComponent(route),
-                    router = this
+                    router = this,
+                    buttonItemResolver = buttonItemResolver
                 )
                 openMenu(player, menu)
             }

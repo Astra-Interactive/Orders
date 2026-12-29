@@ -7,9 +7,9 @@ import ru.astrainteractive.astralibs.localization.component.asLocalizableCompone
 import ru.astrainteractive.astralibs.menu.clicker.Click
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
 import ru.astrainteractive.astraorders.core.settings.model.PluginConfig
+import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.model.Options
-import ru.astrainteractive.astraorders.gui.bukkit.util.toItemStack
 
 private fun MenuContext.option(label: LocalizableComponent, isSelected: Boolean): LocalizableComponent {
     val color = if (isSelected) NamedTextColor.GOLD else NamedTextColor.GRAY
@@ -21,6 +21,7 @@ private fun MenuContext.option(label: LocalizableComponent, isSelected: Boolean)
 
 internal fun <T> MenuContext.optionButton(
     index: Int,
+    buttonItemResolver: ButtonItemResolver,
     view: PluginConfig.Button,
     title: LocalizableComponent,
     options: Options<T>,
@@ -29,7 +30,7 @@ internal fun <T> MenuContext.optionButton(
     val lines = options.labels.map { entry -> option(entry.value, entry.key == options.selected) }
     return button(
         index = index,
-        item = view.toItemStack(),
+        item = buttonItemResolver.resolve(view),
         lines = listOf(title) + lines,
         click = click
     )

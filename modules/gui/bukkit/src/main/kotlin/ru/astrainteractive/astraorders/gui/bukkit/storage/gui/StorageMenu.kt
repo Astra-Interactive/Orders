@@ -17,6 +17,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.StoredItem
 import ru.astrainteractive.astraorders.gui.api.order.util.buildOrdersQuery
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.gui.api.storage.component.StorageComponent
+import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.model.MenuSlotKey
 import ru.astrainteractive.astraorders.gui.bukkit.slot.backButton
@@ -32,7 +33,8 @@ import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 internal class StorageMenu(
     private val context: MenuContext,
     private val component: StorageComponent,
-    private val router: GuiRouter
+    private val router: GuiRouter,
+    private val buttonItemResolver: ButtonItemResolver
 ) : InventoryMenu() {
     private val layout = listOf(
         MenuSlotKey.PREVIOUS,
@@ -55,11 +57,14 @@ internal class StorageMenu(
     override val title: Component = context.render(context.translation.menu.storageTitle)
 
     private val borderButtons: List<InventorySlot>
-        get() = layout.mapSlotsNotNull(MenuSlotKey.BORDER, context::borderButton)
+        get() = layout.mapSlotsNotNull(MenuSlotKey.BORDER) { index ->
+            context.borderButton(index = index, buttonItemResolver = buttonItemResolver)
+        }
 
     private val backButton: InventorySlot
         get() = context.backButton(
             index = layout.firstIndexOf(MenuSlotKey.BACK),
+            buttonItemResolver = buttonItemResolver,
             click = {
                 val query = buildOrdersQuery(search = null, isOwn = true)
                 router.navigate(GuiRouter.Route.Orders(context.player, query))
@@ -69,6 +74,7 @@ internal class StorageMenu(
     private val previousPageButton: InventorySlot
         get() = context.previousPageButton(
             index = layout.firstIndexOf(MenuSlotKey.PREVIOUS),
+            buttonItemResolver = buttonItemResolver,
             page = component.model.value.page - 1,
             pages = component.model.value.pages,
             click = { onPageClicked(-1) }
@@ -77,6 +83,7 @@ internal class StorageMenu(
     private val nextPageButton: InventorySlot
         get() = context.nextPageButton(
             index = layout.firstIndexOf(MenuSlotKey.NEXT),
+            buttonItemResolver = buttonItemResolver,
             page = component.model.value.page + 1,
             pages = component.model.value.pages,
             click = { onPageClicked(1) }

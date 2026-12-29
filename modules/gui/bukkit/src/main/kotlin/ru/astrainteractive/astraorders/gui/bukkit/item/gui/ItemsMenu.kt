@@ -16,6 +16,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.gui.api.item.component.ItemsComponent
 import ru.astrainteractive.astraorders.gui.api.order.util.buildOrdersQuery
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
+import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
 import ru.astrainteractive.astraorders.gui.bukkit.model.MenuSlotKey
 import ru.astrainteractive.astraorders.gui.bukkit.slot.backButton
@@ -36,7 +37,8 @@ import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 internal class ItemsMenu(
     private val context: MenuContext,
     private val component: ItemsComponent,
-    private val router: GuiRouter
+    private val router: GuiRouter,
+    private val buttonItemResolver: ButtonItemResolver
 ) : InventoryMenu() {
     private val layout = listOf(
         MenuSlotKey.PREVIOUS,
@@ -62,11 +64,14 @@ internal class ItemsMenu(
         get() = GuiRouter.Route.Items(context.player, component.model.value.query)
 
     private val borderButtons: List<InventorySlot>
-        get() = layout.mapSlotsNotNull(MenuSlotKey.BORDER, context::borderButton)
+        get() = layout.mapSlotsNotNull(MenuSlotKey.BORDER) { index ->
+            context.borderButton(index = index, buttonItemResolver = buttonItemResolver)
+        }
 
     private val backButton: InventorySlot
         get() = context.backButton(
             index = layout.firstIndexOf(MenuSlotKey.BACK),
+            buttonItemResolver = buttonItemResolver,
             click = {
                 val query = buildOrdersQuery(search = null, isOwn = false)
                 router.navigate(GuiRouter.Route.Orders(context.player, query))
@@ -76,6 +81,7 @@ internal class ItemsMenu(
     private val previousPageButton: InventorySlot
         get() = context.previousPageButton(
             index = layout.firstIndexOf(MenuSlotKey.PREVIOUS),
+            buttonItemResolver = buttonItemResolver,
             page = component.model.value.query.page - 1,
             pages = component.model.value.pages,
             click = { onPageClicked(-1) }
@@ -84,6 +90,7 @@ internal class ItemsMenu(
     private val nextPageButton: InventorySlot
         get() = context.nextPageButton(
             index = layout.firstIndexOf(MenuSlotKey.NEXT),
+            buttonItemResolver = buttonItemResolver,
             page = component.model.value.query.page + 1,
             pages = component.model.value.pages,
             click = { onPageClicked(1) }
@@ -92,6 +99,7 @@ internal class ItemsMenu(
     private val searchButton: InventorySlot
         get() = context.searchButton(
             index = layout.firstIndexOf(MenuSlotKey.SEARCH),
+            buttonItemResolver = buttonItemResolver,
             search = component.model.value.query.search,
             click = ::onSearchClicked
         )
@@ -99,6 +107,7 @@ internal class ItemsMenu(
     private val sortButton: InventorySlot
         get() = context.optionButton(
             index = layout.firstIndexOf(MenuSlotKey.SORT),
+            buttonItemResolver = buttonItemResolver,
             view = context.config.buttons.sort,
             title = context.translation.sort.title,
             options = context.translation.buildNameOptions(component.model.value.query.isDescending),
@@ -111,6 +120,7 @@ internal class ItemsMenu(
     private val categoryButton: InventorySlot
         get() = context.optionButton(
             index = layout.firstIndexOf(MenuSlotKey.CATEGORY),
+            buttonItemResolver = buttonItemResolver,
             view = context.config.buttons.category,
             title = context.translation.category.title,
             options = context.translation.buildCategoryOptions(component.model.value.query.category),

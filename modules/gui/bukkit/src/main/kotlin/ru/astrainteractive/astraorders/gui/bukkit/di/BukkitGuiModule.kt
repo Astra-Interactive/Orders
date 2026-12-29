@@ -6,6 +6,7 @@ import ru.astrainteractive.astraorders.gui.api.action.api.SoundPlayer
 import ru.astrainteractive.astraorders.gui.api.di.GuiModule
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.gui.bukkit.action.bukkit.BukkitSoundPlayer
+import ru.astrainteractive.astraorders.gui.bukkit.button.di.BukkitButtonModule
 import ru.astrainteractive.astraorders.gui.bukkit.router.BukkitGuiRouter
 import ru.astrainteractive.astraorders.order.api.di.OrderModule
 import ru.astrainteractive.astraorders.order.api.di.OrderPlatformModule
@@ -17,6 +18,7 @@ class BukkitGuiModule(
     platformModule: OrderPlatformModule
 ) {
     private val soundPlayer: SoundPlayer = BukkitSoundPlayer()
+    private val buttonModule = BukkitButtonModule()
 
     val guiModule = GuiModule(
         coreModule = coreModule,
@@ -30,6 +32,7 @@ class BukkitGuiModule(
         coreModule = coreModule,
         platformModule = platformModule,
         guiModule = guiModule,
-        soundPlayer = soundPlayer
+        soundPlayer = soundPlayer,
+        buttonItemResolver = buttonModule.buttonItemResolver
     )
 }

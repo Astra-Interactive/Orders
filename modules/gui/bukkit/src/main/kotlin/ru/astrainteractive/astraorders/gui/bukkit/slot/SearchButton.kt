@@ -3,11 +3,12 @@ package ru.astrainteractive.astraorders.gui.bukkit.slot
 import ru.astrainteractive.astralibs.localization.component.replace
 import ru.astrainteractive.astralibs.menu.clicker.Click
 import ru.astrainteractive.astralibs.menu.slot.InventorySlot
+import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
-import ru.astrainteractive.astraorders.gui.bukkit.util.toItemStack
 
 internal fun MenuContext.searchButton(
     index: Int,
+    buttonItemResolver: ButtonItemResolver,
     search: String?,
     click: Click
 ): InventorySlot {
@@ -15,7 +16,7 @@ internal fun MenuContext.searchButton(
     val current = search?.let { text -> listOf(menu.searchQuery.replace("%query%", text), menu.searchReset) }
     return button(
         index = index,
-        item = config.buttons.search.toItemStack(),
+        item = buttonItemResolver.resolve(config.buttons.search),
         lines = listOf(menu.search, menu.searchHint) + menu.ownItemHint + current.orEmpty(),
         click = click
     )
