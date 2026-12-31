@@ -35,6 +35,7 @@ customer in a storage without a time limit.
 | `/orders`                                    | Open all orders                              | `astra_orders.use`    |
 | `/orders search <text>`                      | Find orders by item or player                | `astra_orders.use`    |
 | `/orders my`                                 | Open own orders                              | `astra_orders.use`    |
+| `/orders player <name>`                      | Open the orders of one player                | `astra_orders.use`    |
 | `/orders storage`                            | Collect brought items                        | `astra_orders.use`    |
 | `/orders create`                             | Choose an item for a new order               | `astra_orders.create` |
 | `/orders create <item> <amount> <reward>`    | Place an order, the reward is for all items  | `astra_orders.create` |

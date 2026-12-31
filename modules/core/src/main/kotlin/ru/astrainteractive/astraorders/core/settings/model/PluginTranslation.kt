@@ -36,6 +36,8 @@ data class PluginTranslation(
         val ordersTitle: LocalizedText = localized(en = "&6Orders", ru = "&6Заказы"),
         @SerialName("my_orders_title")
         val myOrdersTitle: LocalizedText = localized(en = "&6My orders", ru = "&6Мои заказы"),
+        @SerialName("player_orders_title")
+        val playerOrdersTitle: LocalizedText = localized(en = "&6Orders of %player%", ru = "&6Заказы игрока %player%"),
         @SerialName("items_title")
         val itemsTitle: LocalizedText = localized(en = "&6What do you need?", ru = "&6Что вам нужно?"),
         @SerialName("order_title")
@@ -394,6 +396,11 @@ data class PluginTranslation(
         val orderFull: LocalizedText = prefixed(
             en = "&#f55442This order needs no more items",
             ru = "&#f55442По этому заказу больше ничего не нужно"
+        ),
+        @SerialName("unknown_player")
+        val unknownPlayer: LocalizedText = prefixed(
+            en = "&#f55442There is no player %player%",
+            ru = "&#f55442Игрок %player% не найден"
         ),
         @SerialName("own_order")
         val ownOrder: LocalizedText = prefixed(

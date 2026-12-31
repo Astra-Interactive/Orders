@@ -9,6 +9,7 @@ fun buildOrdersQuery(search: String?, isOwn: Boolean): OrdersQuery {
         category = null,
         sort = OrderPageRequest.Sort.Field.CREATED_AT,
         isOwn = isOwn,
+        customer = null,
         page = 0
     )
 }

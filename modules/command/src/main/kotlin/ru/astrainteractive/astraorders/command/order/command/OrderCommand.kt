@@ -13,6 +13,8 @@ internal sealed interface OrderCommand {
         val isOwn: Boolean
     ) : OrderCommand
 
+    class BrowseCustomer(val player: OnlineKPlayer, val customerName: String) : OrderCommand
+
     class OpenStorage(val player: OnlineKPlayer) : OrderCommand
 
     class ChooseItem(val player: OnlineKPlayer) : OrderCommand

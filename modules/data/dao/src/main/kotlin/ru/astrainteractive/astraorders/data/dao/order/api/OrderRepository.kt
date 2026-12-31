@@ -5,6 +5,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.Order
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderId
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPage
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPageRequest
+import ru.astrainteractive.astraorders.data.dao.order.model.OrderPlayer
 import ru.astrainteractive.astraorders.data.dao.order.model.ServerOrderPlacement
 import java.util.UUID
 import kotlin.time.Instant
@@ -13,6 +14,8 @@ interface OrderRepository {
     suspend fun loadOrder(id: OrderId): Result<Order?>
 
     suspend fun loadOrderPage(request: OrderPageRequest): Result<OrderPage>
+
+    suspend fun loadCustomer(name: String): Result<OrderPlayer?>
 
     suspend fun loadOverdueOrders(now: Instant): Result<List<Order>>
 

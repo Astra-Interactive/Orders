@@ -39,7 +39,9 @@ class CommandModule(
             platformServer = coreModule.platformServer,
             translationKrate = coreModule.pluginTranslationKrate
         ),
-        ioScope = coreModule.ioScope
+        findCustomerUseCase = orderModule.findCustomerUseCase,
+        ioScope = coreModule.ioScope,
+        translationKrate = coreModule.pluginTranslationKrate
     )
 
     private val orderLiteralArgumentBuilder = OrderLiteralArgumentBuilder(
@@ -52,6 +54,7 @@ class CommandModule(
             executor = executor
         ),
         itemCatalog = platformModule.itemCatalog,
+        platformServer = coreModule.platformServer,
         configKrate = coreModule.configKrate
     )
 
