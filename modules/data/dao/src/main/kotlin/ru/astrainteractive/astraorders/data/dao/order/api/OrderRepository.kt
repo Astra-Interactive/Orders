@@ -1,5 +1,6 @@
 package ru.astrainteractive.astraorders.data.dao.order.api
 
+import ru.astrainteractive.astraorders.data.dao.order.model.CustomerDelivery
 import ru.astrainteractive.astraorders.data.dao.order.model.Order
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderId
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPage
@@ -22,4 +23,6 @@ interface OrderRepository {
     suspend fun expireServerOrder(id: OrderId): Result<Order>
 
     suspend fun loadCompletedOrderCounts(): Result<Map<UUID, Int>>
+
+    suspend fun loadLatestCustomerDeliveries(since: Instant): Result<List<CustomerDelivery>>
 }

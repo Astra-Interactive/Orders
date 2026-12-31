@@ -29,6 +29,7 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 import ru.astrainteractive.astraorders.data.dao.order.api.OrderRepository
+import ru.astrainteractive.astraorders.data.dao.order.model.CustomerDelivery
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.data.dao.order.model.Order
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderId
@@ -192,6 +193,33 @@ internal class ExposedOrderRepository(
                     keySelector = { row -> UUID.fromString(row[DeliveryTable.performerUuid]) },
                     valueTransform = { row -> row[completedAmount].toInt() }
                 )
+        }
+    }
+
+    override suspend fun loadLatestCustomerDeliveries(since: Instant): Result<List<CustomerDelivery>> {
+        return query("loadLatestCustomerDeliveries") {
+            val latestDeliveredAt = DeliveryTable.deliveredAt.max()
+            DeliveryTable.innerJoin(OrderTable)
+                .select(
+                    DeliveryTable.performerUuid,
+                    DeliveryTable.customerUuid,
+                    latestDeliveredAt
+                )
+                .where { OrderTable.status eq OrderStatus.COMPLETED }
+                .andWhere { DeliveryTable.customerUuid.isNotNull() }
+                .andWhere { DeliveryTable.deliveredAt greater since.toEpochMilliseconds() }
+                .groupBy(DeliveryTable.performerUuid, DeliveryTable.customerUuid)
+                .mapNotNull { row ->
+                    CustomerDelivery(
+                        performer = UUID.fromString(row[DeliveryTable.performerUuid]),
+                        customer = row[DeliveryTable.customerUuid]
+                            ?.let(UUID::fromString)
+                            ?: return@mapNotNull null,
+                        deliveredAt = row[latestDeliveredAt]
+                            ?.let(Instant::fromEpochMilliseconds)
+                            ?: return@mapNotNull null
+                    )
+                }
         }
     }
 

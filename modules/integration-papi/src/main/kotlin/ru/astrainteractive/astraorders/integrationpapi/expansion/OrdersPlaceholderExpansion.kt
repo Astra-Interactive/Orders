@@ -14,11 +14,16 @@ internal class OrdersPlaceholderExpansion(
     override fun persist(): Boolean = true
 
     override fun onRequest(player: OfflinePlayer?, params: String): String? {
-        if (player == null || params != COMPLETED) return null
-        return completedOrderCounts.countCompleted(player.uniqueId).toString()
+        if (player == null) return null
+        return when (params) {
+            COMPLETED -> completedOrderCounts.countCompleted(player.uniqueId).toString()
+            WEEK_CUSTOMERS -> completedOrderCounts.countWeekCustomers(player.uniqueId).toString()
+            else -> null
+        }
     }
 
     companion object {
         private const val COMPLETED = "completed"
+        private const val WEEK_CUSTOMERS = "week_customers"
     }
 }

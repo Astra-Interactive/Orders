@@ -16,7 +16,8 @@ class PapiModule(
     private val completedOrderCounter = CompletedOrderCounter(
         orderRepository = dataModule.orderRepository,
         orderEventPublisher = orderModule.orderEventPublisher,
-        ioScope = coreModule.ioScope
+        ioScope = coreModule.ioScope,
+        clock = coreModule.clock
     )
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(

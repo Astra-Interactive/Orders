@@ -56,9 +56,10 @@ had already happened before the interruption.
 
 ## Placeholders
 
-| Placeholder                | Value                                                            |
-|:---------------------------|:-----------------------------------------------------------------|
-| `%astraorders_completed%`  | Number of completed orders of others the player delivered to     |
+| Placeholder                    | Value                                                                               |
+|:-------------------------------|:------------------------------------------------------------------------------------|
+| `%astraorders_completed%`      | Number of completed orders of others the player delivered to                        |
+| `%astraorders_week_customers%` | Different players whose completed orders the player delivered to in the last 7 days |
 
 ## Digest of new orders
 
