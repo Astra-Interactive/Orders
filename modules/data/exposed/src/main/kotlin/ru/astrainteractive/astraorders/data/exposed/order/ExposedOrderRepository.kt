@@ -195,6 +195,27 @@ internal class ExposedOrderRepository(
         }
     }
 
+    override suspend fun loadLatestCustomerDeliveries(since: Instant): Result<Map<UUID, List<Instant>>> {
+        return query("loadLatestCustomerDeliveries") {
+            val latestDeliveredAt = DeliveryTable.deliveredAt.max()
+            DeliveryTable.innerJoin(OrderTable)
+                .select(
+                    DeliveryTable.performerUuid,
+                    DeliveryTable.customerUuid,
+                    latestDeliveredAt
+                )
+                .where { OrderTable.status eq OrderStatus.COMPLETED }
+                .andWhere { DeliveryTable.customerUuid.isNotNull() }
+                .andWhere { DeliveryTable.deliveredAt greater since.toEpochMilliseconds() }
+                .groupBy(DeliveryTable.performerUuid, DeliveryTable.customerUuid)
+                .groupBy { row -> UUID.fromString(row[DeliveryTable.performerUuid]) }
+                .mapValues { (_, rows) ->
+                    rows.mapNotNull { row -> row[latestDeliveredAt] }
+                        .map(Instant::fromEpochMilliseconds)
+                }
+        }
+    }
+
     companion object {
         private const val LIKE_ESCAPE = '|'
         private const val MICROS_IN_CENT = 10_000L

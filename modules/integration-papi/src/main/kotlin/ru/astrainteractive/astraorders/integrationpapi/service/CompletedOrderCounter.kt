@@ -17,18 +17,28 @@ import ru.astrainteractive.astraorders.order.api.model.OrderEvent
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.util.UUID
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 internal class CompletedOrderCounter(
     private val orderRepository: OrderRepository,
     private val orderEventPublisher: OrderEventPublisher,
-    private val ioScope: CoroutineScope
+    private val ioScope: CoroutineScope,
+    private val clock: Clock
 ) : CompletedOrderCounts,
     Lifecycle,
     Logger by JUtiltLogger("AstraOrders-CompletedOrderCounter") {
     private val counts = MutableStateFlow<Map<UUID, Int>>(emptyMap())
+    private val customerDeliveries = MutableStateFlow<Map<UUID, List<Instant>>>(emptyMap())
     private var job: Job? = null
 
     override fun countCompleted(player: UUID): Int = counts.value[player] ?: 0
+
+    override fun countWeekCustomers(player: UUID): Int {
+        val weekStart = clock.now() - WEEK
+        return customerDeliveries.value[player].orEmpty().count { deliveredAt -> deliveredAt > weekStart }
+    }
 
     override fun onEnable() {
         job = orderEventPublisher.events
@@ -40,11 +50,18 @@ internal class CompletedOrderCounter(
                 orderRepository.loadCompletedOrderCounts()
                     .onSuccess { loaded -> counts.value = loaded }
                     .onFailure { t -> error(t) { "#onEnable could not count completed orders" } }
+                orderRepository.loadLatestCustomerDeliveries(since = clock.now() - WEEK)
+                    .onSuccess { loaded -> customerDeliveries.value = loaded }
+                    .onFailure { t -> error(t) { "#onEnable could not load the customers of the week" } }
             }
             .launchIn(ioScope)
     }
 
     override fun onDisable() {
         job?.cancel()
+    }
+
+    companion object {
+        private val WEEK = 7.days
     }
 }

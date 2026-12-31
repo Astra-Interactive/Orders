@@ -22,4 +22,6 @@ interface OrderRepository {
     suspend fun expireServerOrder(id: OrderId): Result<Order>
 
     suspend fun loadCompletedOrderCounts(): Result<Map<UUID, Int>>
+
+    suspend fun loadLatestCustomerDeliveries(since: Instant): Result<Map<UUID, List<Instant>>>
 }
