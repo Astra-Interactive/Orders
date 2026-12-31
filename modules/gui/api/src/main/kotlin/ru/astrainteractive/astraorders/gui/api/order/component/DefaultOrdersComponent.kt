@@ -71,7 +71,7 @@ internal class DefaultOrdersComponent(
 
     private suspend fun load(query: OrdersQuery) {
         val request = OrderPageRequest(
-            customer = player.uuid.takeIf { query.isOwn },
+            customer = query.customer?.uuid ?: player.uuid.takeIf { query.isOwn },
             search = query.search?.let { search ->
                 OrderPageRequest.Search(customerName = search, items = findItems { item -> item.isMatching(search) })
             },

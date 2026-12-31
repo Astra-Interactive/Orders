@@ -30,6 +30,7 @@ import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import kotlin.time.Clock
 
 interface BukkitCoreModule : CoreModule {
@@ -37,7 +38,9 @@ interface BukkitCoreModule : CoreModule {
     override val lifecyclePlugin: LifecyclePlugin
     val inventoryClickEventListener: EventListener
 
-    class Default(override val lifecyclePlugin: LifecyclePlugin) : BukkitCoreModule {
+    class Default(override val lifecyclePlugin: LifecyclePlugin) :
+        BukkitCoreModule,
+        Logger by JUtiltLogger("AstraOrders-BukkitCoreModule") {
 
         override val clock: Clock = Clock.System
         override val multiplatformCommand = MultiplatformCommand(PaperMultiplatformCommands())
@@ -58,6 +61,7 @@ interface BukkitCoreModule : CoreModule {
             loader = {
                 yamlStringFormat.parseOrWriteIntoDefault(
                     file = lifecyclePlugin.dataFolder.resolve("config.yml"),
+                    logger = this,
                     default = ::PluginConfig
                 )
             }
@@ -68,6 +72,7 @@ interface BukkitCoreModule : CoreModule {
             loader = {
                 yamlStringFormat.parseOrWriteIntoDefault(
                     file = lifecyclePlugin.dataFolder.resolve("translations.yml"),
+                    logger = this,
                     default = ::PluginTranslation
                 )
             }

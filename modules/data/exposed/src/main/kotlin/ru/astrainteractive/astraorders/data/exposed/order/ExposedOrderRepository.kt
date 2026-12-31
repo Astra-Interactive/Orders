@@ -35,6 +35,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.Order
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderId
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPage
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPageRequest
+import ru.astrainteractive.astraorders.data.dao.order.model.OrderPlayer
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderStatus
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderStorageError
 import ru.astrainteractive.astraorders.data.dao.order.model.ServerOrderPlacement
@@ -120,6 +121,23 @@ internal class ExposedOrderRepository(
                 .offset(request.page.toLong() * request.pageSize)
                 .map(ResultRow::toOrder)
             OrderPage(orders, totalAmount)
+        }
+    }
+
+    override suspend fun loadCustomer(name: String): Result<OrderPlayer?> {
+        return query("loadCustomer") {
+            OrderTable.select(OrderTable.customerUuid, OrderTable.customerName)
+                .where { OrderTable.customerName.lowerCase() eq name.lowercase() }
+                .andWhere { OrderTable.customerUuid.isNotNull() }
+                .orderBy(OrderTable.id, SortOrder.DESC)
+                .limit(1)
+                .firstOrNull()
+                ?.let { row ->
+                    OrderPlayer(
+                        uuid = UUID.fromString(row[OrderTable.customerUuid]),
+                        name = row[OrderTable.customerName].orEmpty()
+                    )
+                }
         }
     }
 

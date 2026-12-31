@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import ru.astrainteractive.astralibs.coroutines.withTimings
+import ru.astrainteractive.astralibs.localization.component.replace
 import ru.astrainteractive.astralibs.menu.core.setInventorySlot
 import ru.astrainteractive.astralibs.menu.inventory.api.InventoryMenu
 import ru.astrainteractive.astralibs.menu.inventory.model.InventorySize
@@ -58,7 +59,12 @@ internal class OrdersMenu(
     override val inventorySize: InventorySize = InventorySize.XL
 
     override val title: Component = context.render(
-        with(context.translation.menu) { if (component.model.value.query.isOwn) myOrdersTitle else ordersTitle }
+        with(context.translation.menu) {
+            val query = component.model.value.query
+            query.customer
+                ?.let { customer -> playerOrdersTitle.replace("%player%", customer.name) }
+                ?: if (query.isOwn) myOrdersTitle else ordersTitle
+        }
     )
 
     private val route: GuiRouter.Route.Orders

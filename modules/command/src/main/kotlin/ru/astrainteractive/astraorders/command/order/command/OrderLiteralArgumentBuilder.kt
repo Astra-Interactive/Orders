@@ -6,8 +6,11 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
+import ru.astrainteractive.astralibs.server.bridge.PlatformServer
+import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astraorders.command.api.CommandExceptionHandler
 import ru.astrainteractive.astraorders.core.settings.model.PluginConfig
+import ru.astrainteractive.astraorders.core.settings.model.PluginPermission
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.data.dao.order.util.toMoney
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
@@ -23,9 +26,18 @@ internal class OrderLiteralArgumentBuilder(
     private val executor: OrderCommandExecutor,
     private val adminLiteralArgumentBuilder: AdminLiteralArgumentBuilder,
     private val itemCatalog: ItemCatalog,
+    private val platformServer: PlatformServer,
     configKrate: CachedKrate<PluginConfig>
 ) {
     private val config by configKrate
+
+    private fun findPlayerHints(ctx: CommandContext<Any>): List<String> {
+        val typed = ctx.input.substringAfterLast(' ')
+        return platformServer.getOnlinePlayers()
+            .map(OnlineKPlayer::name)
+            .filter { name -> name.startsWith(typed, ignoreCase = true) }
+            .take(MAX_HINTS)
+    }
 
     private fun findItemHints(ctx: CommandContext<Any>): List<String> {
         val typed = ctx.input.substringAfterLast(' ')
@@ -66,8 +78,30 @@ internal class OrderLiteralArgumentBuilder(
         }
     }
 
+    private fun LiteralArgumentBuilder<Any>.appendCustomer() {
+        with(multiplatformCommand) {
+            literal("player") {
+                argument(
+                    "name",
+                    StringArgumentType.word()
+                ) { nameArg ->
+                    hints(::findPlayerHints)
+                    runs(commandExceptionHandler::onFailure) { ctx ->
+                        ctx.requirePermission(PluginPermission.Use)
+                        val command = OrderCommand.BrowseCustomer(
+                            player = ctx.requirePlayer(),
+                            customerName = ctx.requireArgument(nameArg)
+                        )
+                        executor.execute(command)
+                    }
+                }
+            }
+        }
+    }
+
     private fun LiteralArgumentBuilder<Any>.appendMenus() {
         with(multiplatformCommand) {
+            appendCustomer()
             literal("search") {
                 argument(
                     "text",

@@ -10,6 +10,7 @@ import ru.astrainteractive.astraorders.order.api.usecase.DeliverItemsUseCase
 import ru.astrainteractive.astraorders.order.api.usecase.DisputeOperationUseCase
 import ru.astrainteractive.astraorders.order.api.usecase.ExpireRemovedServerOrdersUseCase
 import ru.astrainteractive.astraorders.order.api.usecase.ExpireServerOrderUseCase
+import ru.astrainteractive.astraorders.order.api.usecase.FindCustomerUseCase
 import ru.astrainteractive.astraorders.order.api.usecase.FinishOperationUseCase
 import ru.astrainteractive.astraorders.order.api.usecase.GiveStoredItemsUseCase
 import ru.astrainteractive.astraorders.order.api.usecase.NotifyCustomerUseCase
@@ -158,6 +159,11 @@ class OrderModule(
         renewServerOrderUseCase = renewServerOrderUseCase,
         clock = coreModule.clock,
         configKrate = coreModule.configKrate
+    )
+
+    val findCustomerUseCase = FindCustomerUseCase(
+        orderRepository = dataModule.orderRepository,
+        platformServer = coreModule.platformServer
     )
 
     val notifyCustomerUseCase = NotifyCustomerUseCase(
