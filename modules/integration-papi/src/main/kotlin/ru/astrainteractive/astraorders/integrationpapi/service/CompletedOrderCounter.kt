@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astraorders.data.dao.order.api.OrderRepository
+import ru.astrainteractive.astraorders.data.dao.order.model.CustomerDelivery
 import ru.astrainteractive.astraorders.integrationpapi.api.CompletedOrderCounts
 import ru.astrainteractive.astraorders.order.api.api.OrderEventPublisher
 import ru.astrainteractive.astraorders.order.api.model.OrderEvent
@@ -19,7 +20,6 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Instant
 
 internal class CompletedOrderCounter(
     private val orderRepository: OrderRepository,
@@ -30,14 +30,16 @@ internal class CompletedOrderCounter(
     Lifecycle,
     Logger by JUtiltLogger("AstraOrders-CompletedOrderCounter") {
     private val counts = MutableStateFlow<Map<UUID, Int>>(emptyMap())
-    private val customerDeliveries = MutableStateFlow<Map<UUID, List<Instant>>>(emptyMap())
+    private val customerDeliveries = MutableStateFlow<List<CustomerDelivery>>(emptyList())
     private var job: Job? = null
 
     override fun countCompleted(player: UUID): Int = counts.value[player] ?: 0
 
     override fun countWeekCustomers(player: UUID): Int {
-        val weekStart = clock.now() - WEEK
-        return customerDeliveries.value[player].orEmpty().count { deliveredAt -> deliveredAt > weekStart }
+        val since = clock.now() - 7.days
+        return customerDeliveries.value.count { delivery ->
+            delivery.performer == player && delivery.deliveredAt > since
+        }
     }
 
     override fun onEnable() {
@@ -50,7 +52,7 @@ internal class CompletedOrderCounter(
                 orderRepository.loadCompletedOrderCounts()
                     .onSuccess { loaded -> counts.value = loaded }
                     .onFailure { t -> error(t) { "#onEnable could not count completed orders" } }
-                orderRepository.loadLatestCustomerDeliveries(since = clock.now() - WEEK)
+                orderRepository.loadLatestCustomerDeliveries(since = clock.now() - 7.days)
                     .onSuccess { loaded -> customerDeliveries.value = loaded }
                     .onFailure { t -> error(t) { "#onEnable could not load the customers of the week" } }
             }
@@ -59,9 +61,5 @@ internal class CompletedOrderCounter(
 
     override fun onDisable() {
         job?.cancel()
-    }
-
-    companion object {
-        private val WEEK = 7.days
     }
 }
