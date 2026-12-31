@@ -1,5 +1,6 @@
 package ru.astrainteractive.astraorders.data.exposed.di
 
+import com.charleskorn.kaml.YamlException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,7 @@ import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
+import ru.astrainteractive.astralibs.util.parse
 import ru.astrainteractive.astralibs.util.parseOrWriteIntoDefault
 import ru.astrainteractive.astraorders.data.dao.order.api.DisputedOperationRepository
 import ru.astrainteractive.astraorders.data.dao.order.api.OrderDeliveryRepository
@@ -37,6 +39,7 @@ import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
+import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import ru.astrainteractive.klibs.mikro.exposed.model.DatabaseConfiguration
 import ru.astrainteractive.klibs.mikro.exposed.util.connectAsFlow
 import java.io.File
@@ -50,13 +53,12 @@ class ExposedModule(
     ioScope: CoroutineScope
 ) : OrderDataModule,
     Logger by JUtiltLogger("AstraOrders-ExposedModule") {
+    private val configFile = dataFolder.resolve("database.yaml")
+
     private val dbConfig = DefaultMutableKrate(
         factory = { buildDefaultConfig(dataFolder) },
         loader = {
-            yamlStringFormat.parseOrWriteIntoDefault(
-                file = dataFolder.resolve("database.yaml"),
-                default = { buildDefaultConfig(dataFolder) }
-            )
+            yamlStringFormat.parseOrWriteIntoDefault(file = configFile, default = { buildDefaultConfig(dataFolder) })
         }
     ).asStateFlowMutableKrate()
 
@@ -119,7 +121,16 @@ class ExposedModule(
 
     @Suppress("TrivialLambdaReference")
     val lifecycle: Lifecycle by lazy {
-        Lifecycle.Lambda(onReload = { dbConfig.getValue() })
+        Lifecycle.Lambda(
+            onReload = {
+                yamlStringFormat.parse<DatabaseConfig>(configFile)
+                    .onSuccess { config -> dbConfig.save(config) }
+                    .onFailure { t ->
+                        val place = t.tryCast<YamlException>()?.run { " at line $line, column $column" }.orEmpty()
+                        error { "Could not read ${configFile.name}, settings are kept: ${t::class.simpleName}$place" }
+                    }
+            }
+        )
     }
 
     private fun buildDefaultConfig(dataFolder: File): DatabaseConfig {
