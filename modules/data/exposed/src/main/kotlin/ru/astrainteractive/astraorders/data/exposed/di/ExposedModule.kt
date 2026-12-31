@@ -1,13 +1,12 @@
 package ru.astrainteractive.astraorders.data.exposed.di
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.StringFormat
@@ -36,18 +35,21 @@ import ru.astrainteractive.astraorders.data.exposed.order.table.StoredItemTable
 import ru.astrainteractive.klibs.kstorage.api.asStateFlowMutableKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
+import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.exposed.model.DatabaseConfiguration
 import ru.astrainteractive.klibs.mikro.exposed.util.connectAsFlow
 import java.io.File
 import java.sql.Connection
+import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class ExposedModule(
     dispatchers: KotlinDispatchers,
     yamlStringFormat: StringFormat,
     dataFolder: File,
     ioScope: CoroutineScope
-) : OrderDataModule {
+) : OrderDataModule,
+    Logger by JUtiltLogger("AstraOrders-ExposedModule") {
     private val dbConfig = DefaultMutableKrate(
         factory = { buildDefaultConfig(dataFolder) },
         loader = {
@@ -58,12 +60,13 @@ class ExposedModule(
         }
     ).asStateFlowMutableKrate()
 
+    private val mutex = Mutex()
+
     private val databaseFlow: Flow<Database> = dbConfig.cachedStateFlow
         .map(::databaseConfiguration)
-        .distinctUntilChanged()
-        .flatMapLatest(::connectDatabase)
+        .connectAsFlow(mutex)
         .onEach { database ->
-            TransactionManager.manager.defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE
+            TransactionManager.managerFor(database).defaultIsolationLevel = Connection.TRANSACTION_SERIALIZABLE
             transaction(database) {
                 SchemaUtils.create(
                     OrderTable,
@@ -73,13 +76,16 @@ class ExposedModule(
                 )
             }
         }
+        .retryWhen { t, _ ->
+            error(t) { "Could not open the database, retrying" }
+            delay(5.seconds)
+            true
+        }
         .shareIn(
             scope = ioScope,
             started = SharingStarted.Eagerly,
             replay = 1
         )
-
-    private val mutex = Mutex()
 
     override val orderRepository: OrderRepository = ExposedOrderRepository(
         databaseFlow = databaseFlow,
@@ -123,9 +129,5 @@ class ExposedModule(
 
     private fun databaseConfiguration(config: DatabaseConfig): DatabaseConfiguration {
         return config.configuration
-    }
-
-    private fun connectDatabase(configuration: DatabaseConfiguration): Flow<Database> {
-        return configuration.connectAsFlow()
     }
 }
