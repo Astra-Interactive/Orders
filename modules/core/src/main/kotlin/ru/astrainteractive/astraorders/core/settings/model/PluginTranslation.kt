@@ -104,9 +104,9 @@ data class PluginTranslation(
         @SerialName("ending")
         val ending: LocalizedText = localized(en = "Ending soon", ru = "Скоро истекают"),
         @SerialName("reward")
-        val reward: LocalizedText = localized(en = "Highest reward", ru = "Самая большая награда"),
+        val reward: LocalizedText = localized(en = "Highest reward", ru = "Сначала дорогие"),
         @SerialName("price_per_item")
-        val pricePerItem: LocalizedText = localized(en = "Best price per item", ru = "Дороже за штуку"),
+        val pricePerItem: LocalizedText = localized(en = "Highest price per item", ru = "Дороже за штуку"),
         @SerialName("delivered")
         val delivered: LocalizedText = localized(en = "Most delivered", ru = "Больше всего принесено"),
         @SerialName("name_ascending")
@@ -152,7 +152,7 @@ data class PluginTranslation(
         ),
         @SerialName("reward_left")
         val rewardLeft: LocalizedText = localized(
-            en = "&7Still to be paid: &#d6a213%money%",
+            en = "&7Left to pay: &#d6a213%money%",
             ru = "&7Осталось выплатить: &#d6a213%money%"
         ),
         @SerialName("time_left")
@@ -185,7 +185,7 @@ data class PluginTranslation(
         val deliverAmount: LocalizedText = localized(en = "&6Deliver some", ru = "&6Сдать часть"),
         @SerialName("deliver_pay")
         val deliverPay: LocalizedText = localized(
-            en = "&7You hand in &#d6a213%amount% &7and get &#d6a213%money%",
+            en = "&7You deliver &#d6a213%amount% &7and get &#d6a213%money%",
             ru = "&7Вы сдаёте &#d6a213%amount% &7и получаете &#d6a213%money%"
         ),
         @SerialName("deliver_nothing")
@@ -247,7 +247,7 @@ data class PluginTranslation(
     data class Notice(
         @SerialName("placed")
         val placed: LocalizedText = prefixed(
-            en = "&#18dbd1Order #%order_id% is placed: &#d6a213%item% x%amount%&#18dbd1 for &#d6a213%reward%",
+            en = "&#18dbd1Order #%order_id% placed: &#d6a213%item% x%amount%&#18dbd1 for &#d6a213%reward%",
             ru = "&#18dbd1Заказ №%order_id% создан: &#d6a213%item% x%amount%&#18dbd1 за &#d6a213%reward%"
         ),
         @SerialName("delivered")
@@ -257,17 +257,17 @@ data class PluginTranslation(
         ),
         @SerialName("cancelled")
         val cancelled: LocalizedText = prefixed(
-            en = "&#18dbd1Order #%order_id% is closed, &#d6a213%money%&#18dbd1 is returned",
+            en = "&#18dbd1Order #%order_id% closed, &#d6a213%money%&#18dbd1 returned",
             ru = "&#18dbd1Заказ №%order_id% закрыт, возвращено &#d6a213%money%"
         ),
         @SerialName("expired")
         val expired: LocalizedText = prefixed(
-            en = "&#18dbd1Order #%order_id% has expired, &#d6a213%money%&#18dbd1 is returned",
+            en = "&#18dbd1Order #%order_id% expired, &#d6a213%money%&#18dbd1 returned",
             ru = "&#18dbd1Срок заказа №%order_id% истёк, возвращено &#d6a213%money%"
         ),
         @SerialName("completed")
         val completed: LocalizedText = prefixed(
-            en = "&#18dbd1Order #%order_id% is completed: &#d6a213%item% x%amount%",
+            en = "&#18dbd1Order #%order_id% completed: &#d6a213%item% x%amount%",
             ru = "&#18dbd1Заказ №%order_id% выполнен: &#d6a213%item% x%amount%"
         ),
         @SerialName("collected")
@@ -282,7 +282,7 @@ data class PluginTranslation(
         ),
         @SerialName("brought_title")
         val broughtTitle: LocalizedText = prefixed(
-            en = "&#18dbd1New deliveries for your orders, take them from /orders storage:",
+            en = "&#18dbd1Items for your orders arrived, they're waiting in /orders storage:",
             ru = "&#18dbd1По вашим заказам принесли предметы, они ждут в /orders storage:"
         ),
         @SerialName("brought_line")
@@ -301,7 +301,7 @@ data class PluginTranslation(
         ),
         @SerialName("pending_empty")
         val pendingEmpty: LocalizedText = prefixed(
-            en = "&#18dbd1There are no unfinished operations",
+            en = "&#18dbd1No unfinished operations",
             ru = "&#18dbd1Незавершённых операций нет"
         ),
         @SerialName("pending_line")
@@ -311,7 +311,7 @@ data class PluginTranslation(
         ),
         @SerialName("resolved")
         val resolved: LocalizedText = prefixed(
-            en = "&#18dbd1Operation #%id% is closed",
+            en = "&#18dbd1Operation #%id% closed",
             ru = "&#18dbd1Операция №%id% закрыта"
         )
     )
@@ -319,9 +319,9 @@ data class PluginTranslation(
     @Serializable
     data class Reload(
         @SerialName("started")
-        val started: LocalizedText = prefixed(en = "&#dbbb18Reloading the plugin", ru = "&#dbbb18Перезагрузка плагина"),
+        val started: LocalizedText = prefixed(en = "&#dbbb18Reloading the plugin", ru = "&#dbbb18Перезагружаю плагин"),
         @SerialName("completed")
-        val completed: LocalizedText = prefixed(en = "&#42f596Reload complete", ru = "&#42f596Перезагрузка завершена")
+        val completed: LocalizedText = prefixed(en = "&#42f596Reload complete", ru = "&#42f596Плагин перезагружен")
     )
 
     @Serializable
@@ -337,10 +337,10 @@ data class PluginTranslation(
             ru = "&#f55442Эта команда только для игроков"
         ),
         @SerialName("wrong_usage")
-        val wrongUsage: LocalizedText = prefixed(en = "&#f55442Wrong usage", ru = "&#f55442Неверное использование"),
+        val wrongUsage: LocalizedText = prefixed(en = "&#f55442Wrong usage", ru = "&#f55442Команда введена неверно"),
         @SerialName("item_not_allowed")
         val itemNotAllowed: LocalizedText = prefixed(
-            en = "&#f55442This item can't be ordered",
+            en = "&#f55442You can't order this item",
             ru = "&#f55442Этот предмет нельзя заказать"
         ),
         @SerialName("amount_out_of_range")
@@ -357,8 +357,8 @@ data class PluginTranslation(
         val invalidNumber: LocalizedText = prefixed(en = "&#f55442This is not a number", ru = "&#f55442Это не число"),
         @SerialName("economy_unavailable")
         val economyUnavailable: LocalizedText = prefixed(
-            en = "&#f55442The economy is unavailable",
-            ru = "&#f55442Экономика недоступна"
+            en = "&#f55442Money is unavailable right now, try again later",
+            ru = "&#f55442Деньги сейчас недоступны, попробуйте позже"
         ),
         @SerialName("not_enough_money")
         val notEnoughMoney: LocalizedText = prefixed(
@@ -367,7 +367,7 @@ data class PluginTranslation(
         ),
         @SerialName("not_enough_items")
         val notEnoughItems: LocalizedText = prefixed(
-            en = "&#f55442You don't have the needed items",
+            en = "&#f55442You don't have the right items",
             ru = "&#f55442У вас нет нужных предметов"
         ),
         @SerialName("not_owner")
@@ -379,13 +379,13 @@ data class PluginTranslation(
         ),
         @SerialName("operation_disputed")
         val operationDisputed: LocalizedText = prefixed(
-            en = "&#f55442The operation #%id% was interrupted, an administrator will resolve it",
+            en = "&#f55442Operation #%id% was interrupted, an administrator will resolve it",
             ru = "&#f55442Операция №%id% прервана, её разберёт администратор"
         ),
         @SerialName("inventory_full")
         val inventoryFull: LocalizedText = prefixed(
             en = "&#f55442Your inventory is full",
-            ru = "&#f55442Инвентарь полон"
+            ru = "&#f55442В инвентаре нет места"
         ),
         @SerialName("order_not_active")
         val orderNotActive: LocalizedText = prefixed(
@@ -399,7 +399,7 @@ data class PluginTranslation(
         ),
         @SerialName("unknown_player")
         val unknownPlayer: LocalizedText = prefixed(
-            en = "&#f55442There is no player %player%",
+            en = "&#f55442Player %player% not found",
             ru = "&#f55442Игрок %player% не найден"
         ),
         @SerialName("own_order")
@@ -429,8 +429,8 @@ data class PluginTranslation(
         ),
         @SerialName("not_enough_stored")
         val notEnoughStored: LocalizedText = prefixed(
-            en = "&#f55442The storage has fewer items",
-            ru = "&#f55442В хранилище столько нет"
+            en = "&#f55442The storage doesn't hold that many",
+            ru = "&#f55442В хранилище столько не лежит"
         ),
         @SerialName("operation_closed")
         val operationClosed: LocalizedText = prefixed(
@@ -438,19 +438,16 @@ data class PluginTranslation(
             ru = "&#f55442Такой незавершённой операции нет"
         ),
         @SerialName("unexpected")
-        val unexpected: LocalizedText = prefixed(
-            en = "&#f55442An unexpected error occurred",
-            ru = "&#f55442Произошла непредвиденная ошибка"
-        )
+        val unexpected: LocalizedText = prefixed(en = "&#f55442Unexpected error", ru = "&#f55442Непредвиденная ошибка")
     )
 
     companion object {
-        private val Prefix = LocalizedText.shared("&7[&6ORDERS&7] ")
+        private val Prefix = localized(en = "&7[&6ORDERS&7] ", ru = "&7[&6ЗАКАЗЫ&7] ")
 
         private fun localized(en: String, ru: String): LocalizedText {
             return LocalizedText.build {
-                translation(MinecraftLocales.EN_US, en)
                 translation(MinecraftLocales.RU_RU, ru)
+                translation(MinecraftLocales.EN_US, en)
             }
         }
 
