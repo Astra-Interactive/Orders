@@ -58,11 +58,12 @@ internal class FormDialogs(
             is GuiRouter.Route.Items -> origin.query.search
             else -> null
         }
+        val label = if (route.origin is GuiRouter.Route.Items) form.searchItemLabel else form.searchLabel
         return buildText(form.searchTitle, emptyList()).buildDialog(
             inputs = listOf(
                 buildInput(
                     key = SEARCH_KEY,
-                    label = form.searchLabel,
+                    label = label,
                     initial = search.orEmpty()
                 )
             ),

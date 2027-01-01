@@ -100,6 +100,7 @@ internal class ItemsMenu(
         get() = context.searchButton(
             index = layout.firstIndexOf(MenuSlotKey.SEARCH),
             buttonItemResolver = buttonItemResolver,
+            hint = context.translation.menu.searchItemHint,
             search = component.model.value.query.search,
             click = ::onSearchClicked
         )

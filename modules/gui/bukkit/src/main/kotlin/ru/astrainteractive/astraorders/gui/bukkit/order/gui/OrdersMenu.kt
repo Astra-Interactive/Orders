@@ -92,6 +92,7 @@ internal class OrdersMenu(
         get() = context.searchButton(
             index = layout.firstIndexOf(MenuSlotKey.SEARCH),
             buttonItemResolver = buttonItemResolver,
+            hint = context.translation.menu.searchHint,
             search = component.model.value.query.search,
             click = ::onSearchClicked
         )

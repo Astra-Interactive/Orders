@@ -79,6 +79,11 @@ data class PluginTranslation(
             en = "&#d6a213LMB &#18dbd1- find an item or a player",
             ru = "&#d6a213ЛКМ &#18dbd1- найти предмет или игрока"
         ),
+        @SerialName("search_item_hint")
+        val searchItemHint: LocalizedText = localized(
+            en = "&#d6a213LMB &#18dbd1- find an item",
+            ru = "&#d6a213ЛКМ &#18dbd1- найти предмет"
+        ),
         @SerialName("search_query")
         val searchQuery: LocalizedText = localized(en = "&7Now: &#d6a213%query%", ru = "&7Сейчас: &#d6a213%query%"),
         @SerialName("own_item_hint")
@@ -212,6 +217,8 @@ data class PluginTranslation(
         val searchTitle: LocalizedText = localized(en = "Search", ru = "Поиск"),
         @SerialName("search_label")
         val searchLabel: LocalizedText = localized(en = "Item or player", ru = "Предмет или игрок"),
+        @SerialName("search_item_label")
+        val searchItemLabel: LocalizedText = localized(en = "Item", ru = "Предмет"),
         @SerialName("order_title")
         val orderTitle: LocalizedText = localized(en = "New order", ru = "Новый заказ"),
         @SerialName("amount_label")
