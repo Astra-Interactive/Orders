@@ -1,43 +1,46 @@
 package ru.astrainteractive.astraorders.order.bukkit.mojang
 
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
 
 internal class MojangLanguageClient(
     private val httpClient: HttpClient,
     private val minecraftVersion: String
 ) {
-    private fun request(url: String): String {
+    private suspend fun request(url: String): String {
         val request = HttpRequest.newBuilder(URI.create(url)).build()
         val pendingResponse = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
         val response = try {
-            pendingResponse.get(REQUEST_TIMEOUT.inWholeSeconds, TimeUnit.SECONDS)
+            withTimeoutOrNull(REQUEST_TIMEOUT) { pendingResponse.copy().await() }
         } finally {
             pendingResponse.cancel(true)
         }
+        if (response == null) throw IOException("$url did not answer in $REQUEST_TIMEOUT")
         if (response.statusCode() != HttpURLConnection.HTTP_OK) {
             throw IOException("$url answered ${response.statusCode()}")
         }
         return response.body()
     }
 
-    private fun requestJson(url: String): JsonObject = Json.parseToJsonElement(request(url)).jsonObject
+    private suspend fun requestJson(url: String): JsonObject = Json.parseToJsonElement(request(url)).jsonObject
 
     private fun JsonObject.readText(key: String): String = getValue(key).jsonPrimitive.content
 
-    fun fetchLanguageUrl(language: String): Result<String?> {
+    suspend fun fetchLanguageUrl(language: String): Result<String?> {
         return runCatching {
             val version = requestJson(MANIFEST_URL)
                 .getValue("versions")
@@ -51,10 +54,12 @@ internal class MojangLanguageClient(
                 .jsonObject["minecraft/lang/$language.json"]
             val hash = asset?.jsonObject?.readText("hash")
             hash?.let { "$RESOURCES_URL/${hash.take(HASH_FOLDER_LENGTH)}/$hash" }
-        }
+        }.propagateCancellationException()
     }
 
-    fun fetch(url: String): Result<String> = runCatching { request(url) }
+    suspend fun fetch(url: String): Result<String> {
+        return runCatching { request(url) }.propagateCancellationException()
+    }
 
     companion object {
         const val MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"

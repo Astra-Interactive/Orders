@@ -27,7 +27,8 @@ class OrderBukkitModule(coreModule: CoreModule, dataFolder: File) : OrderPlatfor
             minecraftVersion = Bukkit.getMinecraftVersion()
         ),
         folder = dataFolder.resolve("lang").resolve(Bukkit.getMinecraftVersion()),
-        ioScope = coreModule.ioScope
+        ioScope = coreModule.ioScope,
+        dispatchers = coreModule.dispatchers
     )
 
     override val itemNameSource: ItemNameSource = mojangItemNameSource
