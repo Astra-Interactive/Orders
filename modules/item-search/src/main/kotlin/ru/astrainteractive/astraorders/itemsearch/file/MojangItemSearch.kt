@@ -1,8 +1,5 @@
 package ru.astrainteractive.astraorders.itemsearch.file
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import ru.astrainteractive.astraorders.itemsearch.api.ItemSearch
@@ -16,22 +13,17 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 
 internal class MojangItemSearch(
     private val items: List<SearchItem>,
     private val languageClient: MojangLanguageClient,
     private val folder: File,
-    private val ioScope: CoroutineScope,
     private val dispatchers: KotlinDispatchers
 ) : ItemSearch,
     Logger by JUtiltLogger("AstraOrders-MojangItemSearch") {
-    private val translationKeys = items.map(SearchItem::translationKey).toSet()
-    private val namesByLanguage = ConcurrentHashMap<String, Deferred<Map<String, String>>>()
 
     private fun String.toItemNames(): Map<String, String> {
-        val translations = Json.decodeFromString<Map<String, String>>(this)
-        return translations.filterKeys(translationKeys::contains)
+        return Json.decodeFromString<Map<String, String>>(this)
     }
 
     private suspend fun download(language: String, file: File) {
@@ -40,9 +32,9 @@ internal class MojangItemSearch(
                 .onFailure { t ->
                     error(t) {
                         "Could not find the $language item names, started from ${MojangLanguageClient.MANIFEST_URL}. " +
-                            "Items are not searched in this language. Run /orders reload to try again. " +
+                            "Items are not searched in this language, the next search tries again. " +
                             "To add the file by hand, save minecraft/lang/$language.json of the game " +
-                            "as ${file.absolutePath} first"
+                            "as ${file.absolutePath}"
                     }
                 }
                 .getOrElse { return@withContext }
@@ -65,19 +57,31 @@ internal class MojangItemSearch(
                 .propagateCancellationException()
                 .onFailure { t ->
                     error(t) {
-                        "Could not download the $language item names. Items are not searched in this language. " +
-                            "Run /orders reload to try again. To add the file by hand, download $url, save it as " +
-                            "${file.absolutePath} first"
+                        "Could not download the $language item names. Items are not searched in this language, " +
+                            "the next search tries again. To add the file by hand, download $url, save it as " +
+                            "${file.absolutePath}"
                     }
                 }
         }
     }
 
-    private suspend fun readNames(language: String): Map<String, String> {
+    private suspend fun findLanguageFile(languageCode: String): File? {
+        val language = languageCode.lowercase()
+        if (language == ENGLISH) return null
+        if (!LANGUAGE_CODE.matches(language)) {
+            info { "$language is not a Minecraft language code, items are searched by English names and ids" }
+            return null
+        }
         return withContext(dispatchers.IO) {
             val file = folder.resolve("$language.json")
             if (!file.exists()) download(language, file)
-            if (!file.exists()) return@withContext emptyMap()
+            file.takeIf(File::exists)
+        }
+    }
+
+    private suspend fun loadNames(languageCode: String): Map<String, String> {
+        val file = findLanguageFile(languageCode) ?: return emptyMap()
+        return withContext(dispatchers.IO) {
             runCatching { file.readText().toItemNames() }
                 .propagateCancellationException()
                 .onFailure { t -> error(t) { "Could not read ${file.absolutePath}, delete it to download it again" } }
@@ -85,21 +89,8 @@ internal class MojangItemSearch(
         }
     }
 
-    private suspend fun loadNames(languageCode: String): Map<String, String> {
-        val language = languageCode.lowercase()
-        if (language == ENGLISH) return emptyMap()
-        if (!LANGUAGE_CODE.matches(language)) {
-            info { "$language is not a Minecraft language code, items are searched by English names and ids" }
-            return emptyMap()
-        }
-        return namesByLanguage
-            .computeIfAbsent(language) { ioScope.async { readNames(language) } }
-            .await()
-    }
-
     override suspend fun synchronize(languageCode: String) {
-        namesByLanguage.clear()
-        loadNames(languageCode)
+        findLanguageFile(languageCode)
     }
 
     override fun findByKey(key: String): SearchItem? {

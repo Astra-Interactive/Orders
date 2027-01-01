@@ -24,7 +24,6 @@ class ItemSearchModule(
             minecraftVersion = minecraftVersion
         ),
         folder = dataFolder.resolve("lang").resolve(minecraftVersion),
-        ioScope = coreModule.ioScope,
         dispatchers = coreModule.dispatchers
     )
 
