@@ -22,6 +22,7 @@ import ru.astrainteractive.astraorders.gui.api.util.computePages
 import ru.astrainteractive.astraorders.gui.api.util.isMatching
 import ru.astrainteractive.astraorders.gui.api.util.nextAfter
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
+import ru.astrainteractive.astraorders.order.api.api.ItemNameSource
 import ru.astrainteractive.astraorders.order.api.api.OrderEventPublisher
 import ru.astrainteractive.astraorders.order.api.model.CatalogItem
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
@@ -35,6 +36,7 @@ internal class DefaultOrdersComponent(
     private val player: OnlineKPlayer,
     private val orderRepository: OrderRepository,
     private val itemCatalog: ItemCatalog,
+    private val itemNameSource: ItemNameSource,
     private val orderEventPublisher: OrderEventPublisher,
     private val clock: Clock
 ) : OrdersComponent,
@@ -72,8 +74,10 @@ internal class DefaultOrdersComponent(
     private suspend fun load(query: OrdersQuery) {
         val request = OrderPageRequest(
             customer = query.customer?.uuid ?: player.uuid.takeIf { query.isOwn },
-            search = query.search?.let { search ->
-                OrderPageRequest.Search(customerName = search, items = findItems { item -> item.isMatching(search) })
+            search = query.search?.let { text ->
+                val names = itemNameSource.loadNames(player.locale)
+                val items = findItems { item -> item.isMatching(text, names[item.translationKey]) }
+                OrderPageRequest.Search(customerName = text, items = items)
             },
             items = query.category?.let { category -> findItems { item -> item.category == category } },
             isFullHidden = !query.isOwn,

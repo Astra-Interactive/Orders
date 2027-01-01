@@ -19,12 +19,20 @@ customer in a storage without a time limit.
 - [x] Storage for brought items, a full inventory loses nothing
 - [x] Paged menus with sorting, categories and search by item or player
 - [x] Item picker with search, creation and delivery forms in native dialogs
+- [x] Items are searched by their names in the client language, by English names and by ids
 - [x] Server orders from the config with a payout limit per player and period
 - [x] Notice on join about everything that was brought
 - [x] Journal of operations: an interrupted one is never repeated, an administrator completes or returns it
 - [x] Console commands for a completed order and for a digest of new orders
 - [x] English and Russian texts in each player's client language
 - [x] H2, SQLite, MySQL and MariaDB storage
+
+## Item names in other languages
+
+The server jar has only English item names, so the plugin downloads the other ones from Mojang into
+`plugins/AstraOrders/lang/<minecraft version>/<language>.json`. Russian is downloaded on start, any other client
+language on the first search of a player who uses it. When a download fails, the console shows the link and the
+path to save the file to by hand, `/orders reload` then reads it. Until then items are found by English names and ids.
 
 ## Commands & permissions
 

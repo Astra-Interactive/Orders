@@ -24,7 +24,7 @@ internal class RootModule(plugin: LifecyclePlugin) {
         ioScope = coreModule.ioScope
     )
 
-    private val orderBukkitModule = OrderBukkitModule(coreModule)
+    private val orderBukkitModule = OrderBukkitModule(coreModule, plugin.dataFolder)
 
     private val orderModule = OrderModule(
         coreModule = coreModule,
@@ -69,6 +69,7 @@ internal class RootModule(plugin: LifecyclePlugin) {
 
     private val lifecycles = listOf(
         coreModule.lifecycle,
+        orderBukkitModule.lifecycle,
         exposedModule.lifecycle,
         eventModule.lifecycle,
         serviceModule.lifecycle,

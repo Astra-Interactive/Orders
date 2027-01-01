@@ -40,6 +40,7 @@ class GuiModule(
             player = route.player,
             orderRepository = dataModule.orderRepository,
             itemCatalog = platformModule.itemCatalog,
+            itemNameSource = platformModule.itemNameSource,
             orderEventPublisher = orderModule.orderEventPublisher,
             clock = coreModule.clock
         )
@@ -48,7 +49,9 @@ class GuiModule(
     fun buildItemsComponent(route: GuiRouter.Route.Items): ItemsComponent {
         return DefaultItemsComponent(
             query = route.query,
+            player = route.player,
             itemCatalog = platformModule.itemCatalog,
+            itemNameSource = platformModule.itemNameSource,
             configKrate = coreModule.configKrate
         )
     }
