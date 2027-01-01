@@ -27,14 +27,12 @@ import ru.astrainteractive.astraorders.order.api.model.CatalogItem
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
-import java.util.Locale
-import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 internal class DefaultOrdersComponent(
     query: OrdersQuery,
-    private val viewer: Viewer,
+    private val viewer: OrdersComponent.Viewer,
     private val orderRepository: OrderRepository,
     private val itemCatalog: ItemCatalog,
     private val itemSearch: ItemSearch,
@@ -43,11 +41,6 @@ internal class DefaultOrdersComponent(
 ) : OrdersComponent,
     CoroutineFeature by CoroutineFeature.IO.withTimings(),
     Logger by JUtiltLogger("AstraOrders-OrdersComponent") {
-    data class Viewer(
-        val uuid: UUID,
-        val locale: Locale
-    )
-
     private val refreshes = MutableStateFlow(0)
 
     override val model = MutableStateFlow(
