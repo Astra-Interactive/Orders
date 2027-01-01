@@ -18,9 +18,11 @@ import ru.astrainteractive.astraorders.order.bukkit.mojang.MojangLanguageClient
 import ru.astrainteractive.astraorders.order.bukkit.vault.VaultPlayerWallet
 import java.io.File
 import java.net.http.HttpClient
-import java.util.Locale
 
-class OrderBukkitModule(coreModule: CoreModule, dataFolder: File) : OrderPlatformModule {
+class OrderBukkitModule(
+    private val coreModule: CoreModule,
+    dataFolder: File
+) : OrderPlatformModule {
     private val mojangItemNameSource = MojangItemNameSource(
         languageClient = MojangLanguageClient(
             httpClient = HttpClient.newHttpClient(),
@@ -45,17 +47,17 @@ class OrderBukkitModule(coreModule: CoreModule, dataFolder: File) : OrderPlatfor
         configKrate = coreModule.configKrate
     )
 
-    private val loadDefaultNames = { coreModule.ioScope.launch { mojangItemNameSource.loadNames(DEFAULT_LOCALE) } }
-
     val lifecycle: Lifecycle = Lifecycle.Lambda(
-        onEnable = { loadDefaultNames.invoke() },
+        onEnable = { preloadItemNames() },
         onReload = {
             mojangItemNameSource.forget()
-            loadDefaultNames.invoke()
+            preloadItemNames()
         }
     )
 
-    companion object {
-        private val DEFAULT_LOCALE = Locale.forLanguageTag("ru-RU")
+    private fun preloadItemNames() {
+        coreModule.ioScope.launch {
+            mojangItemNameSource.loadNames(coreModule.configKrate.cachedValue.itemNamesLocale)
+        }
     }
 }

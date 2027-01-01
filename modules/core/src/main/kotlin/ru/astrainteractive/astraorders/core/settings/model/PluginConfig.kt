@@ -3,7 +3,10 @@ package ru.astrainteractive.astraorders.core.settings.model
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.astralibs.localization.locale.MinecraftLocaleSerializer
+import ru.astrainteractive.astralibs.localization.locale.MinecraftLocales
 import ru.astrainteractive.astraorders.core.economy.model.CurrencyId
+import java.util.Locale
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -24,6 +27,10 @@ data class PluginConfig(
     @SerialName("currency_id")
     @YamlComment("The vault id of the currency, the default one when empty")
     val currencyId: CurrencyId? = null,
+    @SerialName("item_names_locale")
+    @YamlComment("Item names of this language are downloaded on start, for example ru_ru or uk_ua")
+    @Serializable(MinecraftLocaleSerializer::class)
+    val itemNamesLocale: Locale = MinecraftLocales.RU_RU,
     @SerialName("sounds")
     val sounds: Sounds = Sounds(),
     @SerialName("buttons")

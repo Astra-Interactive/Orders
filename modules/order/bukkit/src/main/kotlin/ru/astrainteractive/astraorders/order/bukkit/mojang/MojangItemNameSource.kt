@@ -84,7 +84,11 @@ internal class MojangItemNameSource(
 
     override suspend fun loadNames(locale: Locale): Map<String, String> {
         val language = locale.toString().lowercase()
-        if (language == ENGLISH || !LANGUAGE_CODE.matches(language)) return emptyMap()
+        if (language == ENGLISH) return emptyMap()
+        if (!LANGUAGE_CODE.matches(language)) {
+            info { "$language is not a Minecraft language code, items are searched by English names and ids" }
+            return emptyMap()
+        }
         return namesByLanguage
             .computeIfAbsent(language) { ioScope.async { readNames(language) } }
             .await()
