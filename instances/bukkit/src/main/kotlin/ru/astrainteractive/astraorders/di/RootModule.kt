@@ -58,7 +58,8 @@ internal class RootModule(plugin: LifecyclePlugin) {
     private val eventModule = EventModule(
         plugin = plugin,
         coreModule = coreModule,
-        orderModule = orderModule
+        orderModule = orderModule,
+        itemSearchModule = itemSearchModule
     )
 
     private val papiModule = PapiModule(
