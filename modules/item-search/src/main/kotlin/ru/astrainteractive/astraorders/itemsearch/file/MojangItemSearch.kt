@@ -1,128 +1,116 @@
 package ru.astrainteractive.astraorders.itemsearch.file
 
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import ru.astrainteractive.astraorders.itemsearch.api.ItemSearch
 import ru.astrainteractive.astraorders.itemsearch.model.SearchItem
-import ru.astrainteractive.astraorders.itemsearch.util.containsName
-import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
-import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
+import ru.astrainteractive.astraorders.itemsearch.util.hasKey
+import ru.astrainteractive.astraorders.itemsearch.util.hasMaterial
+import ru.astrainteractive.astraorders.itemsearch.util.hasName
+import ru.astrainteractive.astraorders.itemsearch.util.toSearchItems
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
-import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
-import java.util.UUID
 
 internal class MojangItemSearch(
-    private val items: List<SearchItem>,
     private val languageClient: MojangLanguageClient,
-    private val folder: File,
-    private val dispatchers: KotlinDispatchers
+    private val serverLanguageReader: ServerLanguageReader,
+    private val languageFileStorage: LanguageFileStorage
 ) : ItemSearch,
     Logger by JUtiltLogger("AstraOrders-MojangItemSearch") {
+    private val downloadMutex = Mutex()
 
-    private fun String.toItemNames(): Map<String, String> {
-        return Json.decodeFromString<Map<String, String>>(this)
+    private fun resolveLanguage(languageCode: String): String? {
+        return languageCode.lowercase().takeIf(LANGUAGE_CODE::matches)
     }
 
-    private suspend fun download(language: String, file: File) {
-        withContext(dispatchers.IO) {
-            val url = languageClient.fetchLanguageUrl(language)
-                .onFailure { t ->
-                    error(t) {
-                        "Could not find the $language item names, started from ${MojangLanguageClient.MANIFEST_URL}. " +
-                            "Items are not searched in this language, the next search tries again. " +
-                            "To add the file by hand, save minecraft/lang/$language.json of the game " +
-                            "as ${file.absolutePath}"
-                    }
+    private suspend fun download(language: String) {
+        val path = languageFileStorage.resolveFile(language).absolutePath
+        val url = languageClient.fetchLanguageUrl(language)
+            .onFailure { t ->
+                error(t) {
+                    "Could not find the $language item names, started from ${MojangLanguageClient.MANIFEST_URL}. " +
+                        "$RETRY_HINT To add the file by hand, save minecraft/lang/$language.json of the game as $path"
                 }
-                .getOrElse { return@withContext }
-            if (url == null) {
-                info { "Mojang has no $language item names" }
-                return@withContext
             }
-            languageClient.fetch(url)
-                .mapCatching { text ->
-                    text.toItemNames()
-                    folder.mkdirs()
-                    val partFile = folder.resolve("$language.${UUID.randomUUID()}.part").toPath()
-                    Files.writeString(partFile, text)
-                    Files.move(
-                        partFile,
-                        file.toPath(),
-                        StandardCopyOption.ATOMIC_MOVE
-                    )
-                }
-                .propagateCancellationException()
-                .onFailure { t ->
-                    error(t) {
-                        "Could not download the $language item names. Items are not searched in this language, " +
-                            "the next search tries again. To add the file by hand, download $url, save it as " +
-                            "${file.absolutePath}"
-                    }
-                }
+            .getOrElse { return }
+        if (url == null) {
+            info { "Mojang has no $language item names" }
+            return
         }
+        val names = languageClient.fetchItemNames(url)
+            .onFailure { t ->
+                error(t) {
+                    "Could not download the $language item names. " +
+                        "$RETRY_HINT To add the file by hand, download $url, save it as $path"
+                }
+            }
+            .getOrElse { return }
+        languageFileStorage.saveItemNames(language, names)
+            .onFailure { t -> error(t) { "Could not save the $language item names of $url as $path" } }
     }
 
-    private suspend fun findLanguageFile(languageCode: String): File? {
-        val language = languageCode.lowercase()
-        if (language == ENGLISH) return null
-        if (!LANGUAGE_CODE.matches(language)) {
-            info { "$language is not a Minecraft language code, items are searched by English names and ids" }
-            return null
-        }
-        return withContext(dispatchers.IO) {
-            val file = folder.resolve("$language.json")
-            if (!file.exists()) download(language, file)
-            file.takeIf(File::exists)
-        }
+    private suspend fun loadEnglishItems(): List<SearchItem> {
+        return serverLanguageReader.loadItemNames()
+            .onFailure { t -> error(t) { "Could not read ${ServerLanguageReader.LANGUAGE_PATH} of the server jar" } }
+            .getOrDefault(emptyMap())
+            .toSearchItems()
     }
 
-    private suspend fun loadNames(languageCode: String): Map<String, String> {
-        val file = findLanguageFile(languageCode) ?: return emptyMap()
-        return withContext(dispatchers.IO) {
-            runCatching { file.readText().toItemNames() }
-                .propagateCancellationException()
-                .onFailure { t -> error(t) { "Could not read ${file.absolutePath}, delete it to download it again" } }
-                .getOrDefault(emptyMap())
-        }
+    private suspend fun loadLocalizedItems(languageCode: String): List<SearchItem> {
+        val language = resolveLanguage(languageCode)
+        if (language == null || language == ENGLISH) return emptyList()
+        return languageFileStorage.loadItemNames(language)
+            .onFailure { t ->
+                val path = languageFileStorage.resolveFile(language).absolutePath
+                error(t) { "Could not read $path, delete it to download it again. $RETRY_HINT" }
+            }
+            .getOrDefault(emptyMap())
+            .toSearchItems()
     }
 
     override suspend fun synchronize(languageCode: String) {
-        findLanguageFile(languageCode)
-    }
-
-    override fun findByKey(key: String): SearchItem? {
-        return items.firstOrNull { item -> item.key.equals(key.trim(), ignoreCase = true) }
-    }
-
-    override suspend fun search(query: String, languageCode: String): List<SearchItem> {
-        val text = query.trim()
-        if (':' in text) return listOfNotNull(findByKey(text))
-        val names = loadNames(languageCode)
-        return items.filter { item ->
-            val isNamed = item.englishName.containsName(text) || item.key.containsName(text)
-            isNamed || names[item.translationKey]?.containsName(text) == true
+        val language = resolveLanguage(languageCode)
+        if (language == null) {
+            info { "$languageCode is not a Minecraft language code, items are searched by English names and ids" }
+            return
+        }
+        if (language == ENGLISH) return
+        downloadMutex.withLock {
+            if (!languageFileStorage.hasItemNames(language)) download(language)
         }
     }
 
-    override fun findByMaterial(query: String): List<SearchItem> {
-        return items.filter { item -> item.key.substringAfter(':').containsName(query.trim()) }
+    override suspend fun findByKey(key: String): SearchItem? {
+        return loadEnglishItems().firstOrNull { item -> item.hasKey(key) }
     }
 
-    override fun findByEnglishName(query: String): List<SearchItem> {
-        return items.filter { item -> item.englishName.containsName(query.trim()) }
+    override suspend fun findByMaterial(query: String): List<SearchItem> {
+        return loadEnglishItems().filter { item -> item.hasMaterial(query) }
+    }
+
+    override suspend fun findByEnglishName(query: String): List<SearchItem> {
+        return loadEnglishItems().filter { item -> item.hasName(query) }
     }
 
     override suspend fun findByLocalizedName(query: String, languageCode: String): List<SearchItem> {
-        if (languageCode.lowercase() == ENGLISH) return findByEnglishName(query)
-        val names = loadNames(languageCode)
-        return items.filter { item -> names[item.translationKey]?.containsName(query.trim()) == true }
+        if (resolveLanguage(languageCode) == ENGLISH) return findByEnglishName(query)
+        return loadLocalizedItems(languageCode).filter { item -> item.hasName(query) }
+    }
+
+    override suspend fun search(query: String, languageCode: String): List<SearchItem> {
+        val items = loadEnglishItems() + loadLocalizedItems(languageCode)
+        val found = if (':' in query) {
+            items.filter { item -> item.hasKey(query) }
+        } else {
+            items.filter { item -> item.hasMaterial(query) || item.hasName(query) }
+        }
+        return found.distinctBy(SearchItem::key)
     }
 
     companion object {
         private const val ENGLISH = "en_us"
+        private const val RETRY_HINT = "Items are not searched in this language, " +
+            "the download is repeated on reload for the language of the config and on join of a player who uses it."
         private val LANGUAGE_CODE = Regex("[a-z]{2,4}(_[a-z]{2,4})?")
     }
 }

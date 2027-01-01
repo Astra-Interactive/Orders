@@ -29,9 +29,9 @@ internal class RootModule(plugin: LifecyclePlugin) {
 
     private val itemSearchModule = ItemSearchModule(
         coreModule = coreModule,
-        items = orderBukkitModule.searchItems,
         dataFolder = plugin.dataFolder,
-        minecraftVersion = Bukkit.getMinecraftVersion()
+        minecraftVersion = Bukkit.getMinecraftVersion(),
+        serverClassLoader = plugin.server.javaClass.classLoader
     )
 
     private val orderModule = OrderModule(

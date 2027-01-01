@@ -13,7 +13,6 @@ dependencies {
     implementation(libs.minecraft.astralibs.bukkit.core)
     implementation(projects.modules.core)
     implementation(projects.modules.data.dao)
-    implementation(projects.modules.itemSearch)
     implementation(projects.modules.order.api)
 }
 

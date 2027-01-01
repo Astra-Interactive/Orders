@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import ru.astrainteractive.astraorders.itemsearch.model.ItemSearchError
 import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -15,6 +16,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import kotlin.Result.Companion.success
 import kotlin.time.Duration.Companion.seconds
 
 internal class MojangLanguageClient(
@@ -54,11 +56,15 @@ internal class MojangLanguageClient(
                 .jsonObject["minecraft/lang/$language.json"]
             val hash = asset?.jsonObject?.readText("hash")
             hash?.let { "$RESOURCES_URL/${hash.take(HASH_FOLDER_LENGTH)}/$hash" }
-        }.propagateCancellationException()
+        }
+            .propagateCancellationException()
+            .fold(onSuccess = ::success, onFailure = { t -> Result.failure(ItemSearchError.DownloadFailed(t)) })
     }
 
-    suspend fun fetch(url: String): Result<String> {
-        return runCatching { request(url) }.propagateCancellationException()
+    suspend fun fetchItemNames(url: String): Result<Map<String, String>> {
+        return runCatching { Json.decodeFromString<Map<String, String>>(request(url)) }
+            .propagateCancellationException()
+            .fold(onSuccess = ::success, onFailure = { t -> Result.failure(ItemSearchError.DownloadFailed(t)) })
     }
 
     companion object {

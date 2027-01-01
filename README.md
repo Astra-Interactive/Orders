@@ -31,10 +31,11 @@ customer in a storage without a time limit.
 
 The server jar has only English item names, so the plugin downloads the other ones from Mojang into
 `plugins/AstraOrders/lang/<minecraft version>/<language>.json`. The language of `item_names_locale` in
-`config.yml` (`ru_ru` by default) is downloaded on start, any other client language on the first search of a player
-who uses it. The file is read on every search, the names are not kept in memory. When a download fails, the console
-shows the link and the path to save the file to by hand, and the next search tries to download it again. Until then
-items are found by English names and ids.
+`config.yml` (`ru_ru` by default) is downloaded on start and reload, any other client language when a player who uses it
+joins or switches to it. A search downloads nothing: it reads the English names from the server jar and the names of the
+client language from that file every time, they are not kept in memory. When a download fails, the console shows the link
+and the path to save the file to by hand, and the next reload or join tries again. Until then items are found by English
+names and ids.
 
 ## Commands & permissions
 
