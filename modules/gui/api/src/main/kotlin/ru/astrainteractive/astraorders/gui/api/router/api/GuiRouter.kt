@@ -10,9 +10,13 @@ interface GuiRouter {
     sealed interface Route {
         val player: OnlineKPlayer
 
-        data class Orders(override val player: OnlineKPlayer, val query: OrdersQuery) : Route
+        sealed interface Searchable : Route
 
-        data class Items(override val player: OnlineKPlayer, val query: ItemsQuery) : Route
+        sealed interface Form : Route
+
+        data class Orders(override val player: OnlineKPlayer, val query: OrdersQuery) : Searchable
+
+        data class Items(override val player: OnlineKPlayer, val query: ItemsQuery) : Searchable
 
         data class Storage(override val player: OnlineKPlayer) : Route
 
@@ -22,7 +26,7 @@ interface GuiRouter {
             val origin: Orders
         ) : Route
 
-        data class SearchForm(override val player: OnlineKPlayer, val origin: Route) : Route
+        data class SearchForm(override val player: OnlineKPlayer, val origin: Searchable) : Form
 
         data class OrderForm(
             override val player: OnlineKPlayer,
@@ -30,11 +34,11 @@ interface GuiRouter {
             val amount: String,
             val reward: String,
             val origin: Items
-        ) : Route
+        ) : Form
 
-        data class DeliveryForm(override val player: OnlineKPlayer, val origin: Order) : Route
+        data class DeliveryForm(override val player: OnlineKPlayer, val origin: Order) : Form
 
-        data class CancellationForm(override val player: OnlineKPlayer, val origin: Order) : Route
+        data class CancellationForm(override val player: OnlineKPlayer, val origin: Order) : Form
     }
 
     fun navigate(route: Route)

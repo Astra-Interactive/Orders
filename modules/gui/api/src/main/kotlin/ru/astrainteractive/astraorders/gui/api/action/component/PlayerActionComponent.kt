@@ -67,6 +67,10 @@ class PlayerActionComponent(
         }
     }
 
+    fun notifyInvalidNumber(player: OnlineKPlayer) {
+        player.sendMessage(translation.error.invalidNumber)
+    }
+
     suspend fun place(player: OnlineKPlayer, draft: OrderDraft): Boolean {
         return perform(
             player = player,

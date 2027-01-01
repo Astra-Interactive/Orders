@@ -90,7 +90,7 @@ Telegram or Discord. Nothing breaks when that plugin is off.
 | `modules/item-search`       | Item names of Mojang and search over items                      |
 | `modules/order/api`         | Use cases and platform contracts                                |
 | `modules/order/bukkit`      | Inventory, item catalog, wallet and console of Paper            |
-| `modules/gui/api`           | Menu state and navigation without a platform                    |
+| `modules/gui/api`           | State of menus and forms, navigation without a platform         |
 | `modules/gui/bukkit`        | Paper menus and dialogs                                         |
 | `modules/command`           | Command tree                                                    |
 | `modules/service`           | Expiry, digest, notices and completion commands                 |
