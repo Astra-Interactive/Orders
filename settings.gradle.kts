@@ -49,6 +49,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "AstraOrders"
 include(":modules:core")
 include(":modules:core-bukkit")
+include(":modules:item-search")
 include(":modules:data:dao")
 include(":modules:data:exposed")
 include(":modules:order:api")

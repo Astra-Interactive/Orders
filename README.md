@@ -85,6 +85,7 @@ Telegram or Discord. Nothing breaks when that plugin is off.
 | `modules/core-bukkit`       | Paper implementation of the core                                |
 | `modules/data/dao`          | Storage contracts, models and rules of money                    |
 | `modules/data/exposed`      | Database implementation                                         |
+| `modules/item-search`       | Item names of Mojang and search over items                      |
 | `modules/order/api`         | Use cases and platform contracts                                |
 | `modules/order/bukkit`      | Inventory, item catalog, wallet and console of Paper            |
 | `modules/gui/api`           | Menu state and navigation without a platform                    |

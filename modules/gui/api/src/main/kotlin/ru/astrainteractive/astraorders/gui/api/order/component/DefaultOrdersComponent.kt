@@ -19,10 +19,10 @@ import ru.astrainteractive.astraorders.data.dao.order.model.OrderPage
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPageRequest
 import ru.astrainteractive.astraorders.gui.api.order.model.OrdersQuery
 import ru.astrainteractive.astraorders.gui.api.util.computePages
-import ru.astrainteractive.astraorders.gui.api.util.isMatching
 import ru.astrainteractive.astraorders.gui.api.util.nextAfter
+import ru.astrainteractive.astraorders.itemsearch.api.ItemSearch
+import ru.astrainteractive.astraorders.itemsearch.util.toLanguageCode
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
-import ru.astrainteractive.astraorders.order.api.api.ItemNameSource
 import ru.astrainteractive.astraorders.order.api.api.OrderEventPublisher
 import ru.astrainteractive.astraorders.order.api.model.CatalogItem
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
@@ -36,7 +36,7 @@ internal class DefaultOrdersComponent(
     private val player: OnlineKPlayer,
     private val orderRepository: OrderRepository,
     private val itemCatalog: ItemCatalog,
-    private val itemNameSource: ItemNameSource,
+    private val itemSearch: ItemSearch,
     private val orderEventPublisher: OrderEventPublisher,
     private val clock: Clock
 ) : OrdersComponent,
@@ -51,13 +51,6 @@ internal class DefaultOrdersComponent(
             pages = 1
         )
     )
-
-    private fun findItems(predicate: (CatalogItem) -> Boolean): Set<ItemKey> {
-        return itemCatalog.loadItems()
-            .filter(predicate)
-            .map(CatalogItem::key)
-            .toSet()
-    }
 
     private fun showPage(query: OrdersQuery, page: OrderPage) {
         val pages = computePages(page.totalAmount, OrdersComponent.PAGE_SIZE)
@@ -75,11 +68,17 @@ internal class DefaultOrdersComponent(
         val request = OrderPageRequest(
             customer = query.customer?.uuid ?: player.uuid.takeIf { query.isOwn },
             search = query.search?.let { text ->
-                val names = itemNameSource.loadNames(player.locale)
-                val items = findItems { item -> item.isMatching(text, names[item.translationKey]) }
+                val items = itemSearch.search(text, player.locale.toLanguageCode())
+                    .map { item -> ItemKey(item.key) }
+                    .toSet()
                 OrderPageRequest.Search(customerName = text, items = items)
             },
-            items = query.category?.let { category -> findItems { item -> item.category == category } },
+            items = query.category?.let { category ->
+                itemCatalog.loadItems()
+                    .filter { item -> item.category == category }
+                    .map(CatalogItem::key)
+                    .toSet()
+            },
             isFullHidden = !query.isOwn,
             activeAt = clock.now(),
             sort = OrderPageRequest.Sort(

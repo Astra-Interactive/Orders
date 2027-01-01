@@ -12,10 +12,10 @@ import ru.astrainteractive.astraorders.core.settings.model.PluginConfig
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.gui.api.item.model.ItemsQuery
 import ru.astrainteractive.astraorders.gui.api.util.computePages
-import ru.astrainteractive.astraorders.gui.api.util.isMatching
 import ru.astrainteractive.astraorders.gui.api.util.nextAfter
+import ru.astrainteractive.astraorders.itemsearch.api.ItemSearch
+import ru.astrainteractive.astraorders.itemsearch.util.toLanguageCode
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
-import ru.astrainteractive.astraorders.order.api.api.ItemNameSource
 import ru.astrainteractive.astraorders.order.api.model.CatalogItem
 import ru.astrainteractive.astraorders.order.api.util.isItemAllowed
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
@@ -26,7 +26,7 @@ internal class DefaultItemsComponent(
     query: ItemsQuery,
     private val player: OnlineKPlayer,
     private val itemCatalog: ItemCatalog,
-    private val itemNameSource: ItemNameSource,
+    private val itemSearch: ItemSearch,
     configKrate: CachedKrate<PluginConfig>
 ) : ItemsComponent, CoroutineFeature by CoroutineFeature.IO.withTimings() {
     private val config by configKrate
@@ -45,8 +45,8 @@ internal class DefaultItemsComponent(
     private suspend fun findItems(query: ItemsQuery): List<CatalogItem> {
         val items = allowedItems.filter { item -> query.category == null || item.category == query.category }
         val search = query.search ?: return items
-        val names = itemNameSource.loadNames(player.locale)
-        return items.filter { item -> item.isMatching(search, names[item.translationKey]) }
+        val found = itemSearch.search(search, player.locale.toLanguageCode()).map { item -> ItemKey(item.key) }.toSet()
+        return items.filter { item -> item.key in found }
     }
 
     private suspend fun load(query: ItemsQuery) {

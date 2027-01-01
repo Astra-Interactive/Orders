@@ -14,6 +14,7 @@ import ru.astrainteractive.astraorders.gui.api.order.component.OrdersComponent
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.gui.api.storage.component.DefaultStorageComponent
 import ru.astrainteractive.astraorders.gui.api.storage.component.StorageComponent
+import ru.astrainteractive.astraorders.itemsearch.di.ItemSearchModule
 import ru.astrainteractive.astraorders.order.api.di.OrderModule
 import ru.astrainteractive.astraorders.order.api.di.OrderPlatformModule
 
@@ -22,6 +23,7 @@ class GuiModule(
     private val orderModule: OrderModule,
     private val dataModule: OrderDataModule,
     private val platformModule: OrderPlatformModule,
+    private val itemSearchModule: ItemSearchModule,
     soundPlayer: SoundPlayer
 ) {
     val playerActionComponent = PlayerActionComponent(
@@ -40,7 +42,7 @@ class GuiModule(
             player = route.player,
             orderRepository = dataModule.orderRepository,
             itemCatalog = platformModule.itemCatalog,
-            itemNameSource = platformModule.itemNameSource,
+            itemSearch = itemSearchModule.itemSearch,
             orderEventPublisher = orderModule.orderEventPublisher,
             clock = coreModule.clock
         )
@@ -51,7 +53,7 @@ class GuiModule(
             query = route.query,
             player = route.player,
             itemCatalog = platformModule.itemCatalog,
-            itemNameSource = platformModule.itemNameSource,
+            itemSearch = itemSearchModule.itemSearch,
             configKrate = coreModule.configKrate
         )
     }

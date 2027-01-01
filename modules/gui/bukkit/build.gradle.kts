@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.minecraft.astralibs.menu.bukkit)
     implementation(projects.modules.core)
     implementation(projects.modules.data.dao)
+    implementation(projects.modules.itemSearch)
     implementation(projects.modules.gui.api)
     implementation(projects.modules.order.api)
 }

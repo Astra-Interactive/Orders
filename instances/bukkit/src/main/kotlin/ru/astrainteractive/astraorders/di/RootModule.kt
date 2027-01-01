@@ -10,6 +10,7 @@ import ru.astrainteractive.astraorders.data.exposed.di.ExposedModule
 import ru.astrainteractive.astraorders.eventbukkit.di.EventModule
 import ru.astrainteractive.astraorders.gui.bukkit.di.BukkitGuiModule
 import ru.astrainteractive.astraorders.integrationpapi.di.PapiModule
+import ru.astrainteractive.astraorders.itemsearch.di.ItemSearchModule
 import ru.astrainteractive.astraorders.order.api.di.OrderModule
 import ru.astrainteractive.astraorders.order.bukkit.di.OrderBukkitModule
 import ru.astrainteractive.astraorders.service.di.ServiceModule
@@ -24,7 +25,14 @@ internal class RootModule(plugin: LifecyclePlugin) {
         ioScope = coreModule.ioScope
     )
 
-    private val orderBukkitModule = OrderBukkitModule(coreModule, plugin.dataFolder)
+    private val orderBukkitModule = OrderBukkitModule(coreModule)
+
+    private val itemSearchModule = ItemSearchModule(
+        coreModule = coreModule,
+        items = orderBukkitModule.searchItems,
+        dataFolder = plugin.dataFolder,
+        minecraftVersion = Bukkit.getMinecraftVersion()
+    )
 
     private val orderModule = OrderModule(
         coreModule = coreModule,
@@ -36,7 +44,8 @@ internal class RootModule(plugin: LifecyclePlugin) {
         coreModule = coreModule,
         orderModule = orderModule,
         dataModule = exposedModule,
-        platformModule = orderBukkitModule
+        platformModule = orderBukkitModule,
+        itemSearchModule = itemSearchModule
     )
 
     private val serviceModule = ServiceModule(
@@ -69,7 +78,7 @@ internal class RootModule(plugin: LifecyclePlugin) {
 
     private val lifecycles = listOf(
         coreModule.lifecycle,
-        orderBukkitModule.lifecycle,
+        itemSearchModule.lifecycle,
         exposedModule.lifecycle,
         eventModule.lifecycle,
         serviceModule.lifecycle,

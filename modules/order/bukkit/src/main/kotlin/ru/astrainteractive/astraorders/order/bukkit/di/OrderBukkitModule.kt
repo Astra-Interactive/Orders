@@ -1,41 +1,23 @@
 package ru.astrainteractive.astraorders.order.bukkit.di
 
-import kotlinx.coroutines.launch
-import org.bukkit.Bukkit
-import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astraorders.core.di.CoreModule
+import ru.astrainteractive.astraorders.itemsearch.model.SearchItem
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
-import ru.astrainteractive.astraorders.order.api.api.ItemNameSource
 import ru.astrainteractive.astraorders.order.api.api.PlayerInventoryBridge
 import ru.astrainteractive.astraorders.order.api.api.PlayerWallet
 import ru.astrainteractive.astraorders.order.api.api.ServerConsole
 import ru.astrainteractive.astraorders.order.api.di.OrderPlatformModule
+import ru.astrainteractive.astraorders.order.api.model.CatalogItem
 import ru.astrainteractive.astraorders.order.bukkit.bukkit.BukkitItemCatalog
 import ru.astrainteractive.astraorders.order.bukkit.bukkit.BukkitPlayerInventoryBridge
 import ru.astrainteractive.astraorders.order.bukkit.bukkit.BukkitServerConsole
-import ru.astrainteractive.astraorders.order.bukkit.mojang.MojangItemNameSource
-import ru.astrainteractive.astraorders.order.bukkit.mojang.MojangLanguageClient
+import ru.astrainteractive.astraorders.order.bukkit.util.toSearchItem
 import ru.astrainteractive.astraorders.order.bukkit.vault.VaultPlayerWallet
-import java.io.File
-import java.net.http.HttpClient
 
-class OrderBukkitModule(
-    private val coreModule: CoreModule,
-    dataFolder: File
-) : OrderPlatformModule {
-    private val mojangItemNameSource = MojangItemNameSource(
-        languageClient = MojangLanguageClient(
-            httpClient = HttpClient.newHttpClient(),
-            minecraftVersion = Bukkit.getMinecraftVersion()
-        ),
-        folder = dataFolder.resolve("lang").resolve(Bukkit.getMinecraftVersion()),
-        ioScope = coreModule.ioScope,
-        dispatchers = coreModule.dispatchers
-    )
-
-    override val itemNameSource: ItemNameSource = mojangItemNameSource
-
+class OrderBukkitModule(coreModule: CoreModule) : OrderPlatformModule {
     override val itemCatalog: ItemCatalog = BukkitItemCatalog()
+
+    val searchItems: List<SearchItem> by lazy { itemCatalog.loadItems().map(CatalogItem::toSearchItem) }
 
     override val playerInventoryBridge: PlayerInventoryBridge = BukkitPlayerInventoryBridge(coreModule.dispatchers)
 
@@ -46,18 +28,4 @@ class OrderBukkitModule(
         dispatchers = coreModule.dispatchers,
         configKrate = coreModule.configKrate
     )
-
-    val lifecycle: Lifecycle = Lifecycle.Lambda(
-        onEnable = { preloadItemNames() },
-        onReload = {
-            mojangItemNameSource.forget()
-            preloadItemNames()
-        }
-    )
-
-    private fun preloadItemNames() {
-        coreModule.ioScope.launch {
-            mojangItemNameSource.loadNames(coreModule.configKrate.cachedValue.itemNamesLocale)
-        }
-    }
 }

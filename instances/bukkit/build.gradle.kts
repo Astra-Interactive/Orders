@@ -38,6 +38,7 @@ dependencies {
     shadow(projects.modules.gui.api)
     shadow(projects.modules.gui.bukkit)
     shadow(projects.modules.integrationPapi)
+    shadow(projects.modules.itemSearch)
     shadow(projects.modules.order.api)
     shadow(projects.modules.order.bukkit)
     shadow(projects.modules.service)

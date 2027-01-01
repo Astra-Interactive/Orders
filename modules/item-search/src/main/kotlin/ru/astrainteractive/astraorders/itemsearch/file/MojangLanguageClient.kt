@@ -1,4 +1,4 @@
-package ru.astrainteractive.astraorders.order.bukkit.mojang
+package ru.astrainteractive.astraorders.itemsearch.file
 
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.withTimeoutOrNull

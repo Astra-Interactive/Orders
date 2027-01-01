@@ -1,11 +1,13 @@
-package ru.astrainteractive.astraorders.order.bukkit.mojang
+package ru.astrainteractive.astraorders.itemsearch.file
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import ru.astrainteractive.astraorders.order.api.api.ItemNameSource
+import ru.astrainteractive.astraorders.itemsearch.api.ItemSearch
+import ru.astrainteractive.astraorders.itemsearch.model.SearchItem
+import ru.astrainteractive.astraorders.itemsearch.util.containsName
 import ru.astrainteractive.klibs.mikro.core.coroutines.propagateCancellationException
 import ru.astrainteractive.klibs.mikro.core.dispatchers.KotlinDispatchers
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
@@ -13,22 +15,23 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-internal class MojangItemNameSource(
+internal class MojangItemSearch(
+    private val items: List<SearchItem>,
     private val languageClient: MojangLanguageClient,
     private val folder: File,
     private val ioScope: CoroutineScope,
     private val dispatchers: KotlinDispatchers
-) : ItemNameSource,
-    Logger by JUtiltLogger("AstraOrders-MojangItemNameSource") {
+) : ItemSearch,
+    Logger by JUtiltLogger("AstraOrders-MojangItemSearch") {
+    private val translationKeys = items.map(SearchItem::translationKey).toSet()
     private val namesByLanguage = ConcurrentHashMap<String, Deferred<Map<String, String>>>()
 
     private fun String.toItemNames(): Map<String, String> {
         val translations = Json.decodeFromString<Map<String, String>>(this)
-        return translations.filterKeys { key -> key.startsWith("item.") || key.startsWith("block.") }
+        return translations.filterKeys(translationKeys::contains)
     }
 
     private suspend fun download(language: String, file: File) {
@@ -82,8 +85,8 @@ internal class MojangItemNameSource(
         }
     }
 
-    override suspend fun loadNames(locale: Locale): Map<String, String> {
-        val language = locale.toString().lowercase()
+    private suspend fun loadNames(languageCode: String): Map<String, String> {
+        val language = languageCode.lowercase()
         if (language == ENGLISH) return emptyMap()
         if (!LANGUAGE_CODE.matches(language)) {
             info { "$language is not a Minecraft language code, items are searched by English names and ids" }
@@ -94,8 +97,37 @@ internal class MojangItemNameSource(
             .await()
     }
 
-    fun forget() {
+    override suspend fun synchronize(languageCode: String) {
         namesByLanguage.clear()
+        loadNames(languageCode)
+    }
+
+    override fun findByKey(key: String): SearchItem? {
+        return items.firstOrNull { item -> item.key.equals(key.trim(), ignoreCase = true) }
+    }
+
+    override suspend fun search(query: String, languageCode: String): List<SearchItem> {
+        val text = query.trim()
+        if (':' in text) return listOfNotNull(findByKey(text))
+        val names = loadNames(languageCode)
+        return items.filter { item ->
+            val isNamed = item.englishName.containsName(text) || item.key.containsName(text)
+            isNamed || names[item.translationKey]?.containsName(text) == true
+        }
+    }
+
+    override fun findByMaterial(query: String): List<SearchItem> {
+        return items.filter { item -> item.key.substringAfter(':').containsName(query.trim()) }
+    }
+
+    override fun findByEnglishName(query: String): List<SearchItem> {
+        return items.filter { item -> item.englishName.containsName(query.trim()) }
+    }
+
+    override suspend fun findByLocalizedName(query: String, languageCode: String): List<SearchItem> {
+        if (languageCode.lowercase() == ENGLISH) return findByEnglishName(query)
+        val names = loadNames(languageCode)
+        return items.filter { item -> names[item.translationKey]?.containsName(query.trim()) == true }
     }
 
     companion object {
