@@ -10,6 +10,7 @@ import ru.astrainteractive.astraorders.data.exposed.di.ExposedModule
 import ru.astrainteractive.astraorders.eventbukkit.di.EventModule
 import ru.astrainteractive.astraorders.gui.bukkit.di.BukkitGuiModule
 import ru.astrainteractive.astraorders.integrationpapi.di.PapiModule
+import ru.astrainteractive.astraorders.itemsearch.di.ItemSearchModule
 import ru.astrainteractive.astraorders.order.api.di.OrderModule
 import ru.astrainteractive.astraorders.order.bukkit.di.OrderBukkitModule
 import ru.astrainteractive.astraorders.service.di.ServiceModule
@@ -26,6 +27,13 @@ internal class RootModule(plugin: LifecyclePlugin) {
 
     private val orderBukkitModule = OrderBukkitModule(coreModule)
 
+    private val itemSearchModule = ItemSearchModule(
+        coreModule = coreModule,
+        dataFolder = plugin.dataFolder,
+        minecraftVersion = Bukkit.getMinecraftVersion(),
+        serverClassLoader = plugin.server.javaClass.classLoader
+    )
+
     private val orderModule = OrderModule(
         coreModule = coreModule,
         dataModule = exposedModule,
@@ -36,7 +44,8 @@ internal class RootModule(plugin: LifecyclePlugin) {
         coreModule = coreModule,
         orderModule = orderModule,
         dataModule = exposedModule,
-        platformModule = orderBukkitModule
+        platformModule = orderBukkitModule,
+        itemSearchModule = itemSearchModule
     )
 
     private val serviceModule = ServiceModule(
@@ -49,7 +58,8 @@ internal class RootModule(plugin: LifecyclePlugin) {
     private val eventModule = EventModule(
         plugin = plugin,
         coreModule = coreModule,
-        orderModule = orderModule
+        orderModule = orderModule,
+        itemSearchModule = itemSearchModule
     )
 
     private val papiModule = PapiModule(
@@ -69,6 +79,7 @@ internal class RootModule(plugin: LifecyclePlugin) {
 
     private val lifecycles = listOf(
         coreModule.lifecycle,
+        itemSearchModule.lifecycle,
         exposedModule.lifecycle,
         eventModule.lifecycle,
         serviceModule.lifecycle,

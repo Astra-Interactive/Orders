@@ -12,15 +12,15 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.astrainteractive.astralibs.coroutines.withTimings
-import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astraorders.data.dao.order.api.OrderRepository
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPage
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPageRequest
 import ru.astrainteractive.astraorders.gui.api.order.model.OrdersQuery
 import ru.astrainteractive.astraorders.gui.api.util.computePages
-import ru.astrainteractive.astraorders.gui.api.util.isMatching
 import ru.astrainteractive.astraorders.gui.api.util.nextAfter
+import ru.astrainteractive.astraorders.itemsearch.api.ItemSearch
+import ru.astrainteractive.astraorders.itemsearch.util.toLanguageCode
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
 import ru.astrainteractive.astraorders.order.api.api.OrderEventPublisher
 import ru.astrainteractive.astraorders.order.api.model.CatalogItem
@@ -32,9 +32,10 @@ import kotlin.time.Duration.Companion.seconds
 
 internal class DefaultOrdersComponent(
     query: OrdersQuery,
-    private val player: OnlineKPlayer,
+    private val viewer: OrdersComponent.Viewer,
     private val orderRepository: OrderRepository,
     private val itemCatalog: ItemCatalog,
+    private val itemSearch: ItemSearch,
     private val orderEventPublisher: OrderEventPublisher,
     private val clock: Clock
 ) : OrdersComponent,
@@ -50,13 +51,6 @@ internal class DefaultOrdersComponent(
         )
     )
 
-    private fun findItems(predicate: (CatalogItem) -> Boolean): Set<ItemKey> {
-        return itemCatalog.loadItems()
-            .filter(predicate)
-            .map(CatalogItem::key)
-            .toSet()
-    }
-
     private fun showPage(query: OrdersQuery, page: OrderPage) {
         val pages = computePages(page.totalAmount, OrdersComponent.PAGE_SIZE)
         model.update { state ->
@@ -71,11 +65,19 @@ internal class DefaultOrdersComponent(
 
     private suspend fun load(query: OrdersQuery) {
         val request = OrderPageRequest(
-            customer = query.customer?.uuid ?: player.uuid.takeIf { query.isOwn },
-            search = query.search?.let { search ->
-                OrderPageRequest.Search(customerName = search, items = findItems { item -> item.isMatching(search) })
+            customer = query.customer?.uuid ?: viewer.uuid.takeIf { query.isOwn },
+            search = query.search?.let { text ->
+                val items = itemSearch.search(text, viewer.locale.toLanguageCode())
+                    .map { item -> ItemKey(item.key) }
+                    .toSet()
+                OrderPageRequest.Search(customerName = text, items = items)
             },
-            items = query.category?.let { category -> findItems { item -> item.category == category } },
+            items = query.category?.let { category ->
+                itemCatalog.loadItems()
+                    .filter { item -> item.category == category }
+                    .map(CatalogItem::key)
+                    .toSet()
+            },
             isFullHidden = !query.isOwn,
             activeAt = clock.now(),
             sort = OrderPageRequest.Sort(

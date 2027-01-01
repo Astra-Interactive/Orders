@@ -4,7 +4,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.Money
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderOperation
 import ru.astrainteractive.astraorders.order.api.api.PlayerWallet
 
-internal class PayPlayerUseCase(
+class PayPlayerUseCase(
     private val playerWallet: PlayerWallet,
     private val disputeOperationUseCase: DisputeOperationUseCase
 ) {

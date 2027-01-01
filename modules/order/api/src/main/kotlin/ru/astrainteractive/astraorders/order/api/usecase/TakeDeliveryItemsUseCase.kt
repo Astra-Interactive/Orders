@@ -5,7 +5,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.OrderOperation
 import ru.astrainteractive.astraorders.order.api.api.PlayerInventoryBridge
 import ru.astrainteractive.astraorders.order.api.model.OrderRequestError
 
-internal class TakeDeliveryItemsUseCase(
+class TakeDeliveryItemsUseCase(
     private val orderOperationRepository: OrderOperationRepository,
     private val playerInventoryBridge: PlayerInventoryBridge,
     private val revertOperationUseCase: RevertOperationUseCase,

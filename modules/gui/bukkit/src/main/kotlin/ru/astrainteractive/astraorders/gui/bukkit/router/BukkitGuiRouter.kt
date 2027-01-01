@@ -12,7 +12,10 @@ import ru.astrainteractive.astraorders.gui.api.di.GuiModule
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.gui.bukkit.button.api.ButtonItemResolver
 import ru.astrainteractive.astraorders.gui.bukkit.context.api.MenuContext
-import ru.astrainteractive.astraorders.gui.bukkit.form.gui.FormDialogs
+import ru.astrainteractive.astraorders.gui.bukkit.form.gui.CancellationFormDialog
+import ru.astrainteractive.astraorders.gui.bukkit.form.gui.DeliveryFormDialog
+import ru.astrainteractive.astraorders.gui.bukkit.form.gui.OrderFormDialog
+import ru.astrainteractive.astraorders.gui.bukkit.form.gui.SearchFormDialog
 import ru.astrainteractive.astraorders.gui.bukkit.item.gui.ItemsMenu
 import ru.astrainteractive.astraorders.gui.bukkit.order.gui.OrderMenu
 import ru.astrainteractive.astraorders.gui.bukkit.order.gui.OrdersMenu
@@ -36,13 +39,40 @@ internal class BukkitGuiRouter(
         player.showDialog(dialog)
     }
 
-    private fun buildDialogs(context: MenuContext): FormDialogs {
-        return FormDialogs(
-            context = context,
-            component = guiModule.formComponent,
-            router = this,
-            scope = coreModule.ioScope
-        )
+    private fun openForm(player: Player, context: MenuContext, route: GuiRouter.Route.Form) {
+        when (route) {
+            is GuiRouter.Route.SearchForm -> {
+                val dialog = SearchFormDialog(
+                    context = context,
+                    component = guiModule.buildSearchFormComponent(route, this)
+                )
+                openDialog(player, dialog.buildDialog())
+            }
+
+            is GuiRouter.Route.OrderForm -> {
+                val dialog = OrderFormDialog(
+                    context = context,
+                    component = guiModule.buildOrderFormComponent(route, this)
+                )
+                openDialog(player, dialog.buildDialog())
+            }
+
+            is GuiRouter.Route.DeliveryForm -> {
+                val dialog = DeliveryFormDialog(
+                    context = context,
+                    component = guiModule.buildDeliveryFormComponent(route, this)
+                )
+                openDialog(player, dialog.buildDialog())
+            }
+
+            is GuiRouter.Route.CancellationForm -> {
+                val dialog = CancellationFormDialog(
+                    context = context,
+                    component = guiModule.buildCancellationFormComponent(route, this)
+                )
+                openDialog(player, dialog.buildDialog())
+            }
+        }
     }
 
     private fun open(player: Player, route: GuiRouter.Route) {
@@ -94,10 +124,11 @@ internal class BukkitGuiRouter(
                 openMenu(player, menu)
             }
 
-            is GuiRouter.Route.SearchForm -> openDialog(player, buildDialogs(context).buildSearch(route))
-            is GuiRouter.Route.OrderForm -> openDialog(player, buildDialogs(context).buildOrder(route))
-            is GuiRouter.Route.DeliveryForm -> openDialog(player, buildDialogs(context).buildDelivery(route))
-            is GuiRouter.Route.CancellationForm -> openDialog(player, buildDialogs(context).buildCancellation(route))
+            is GuiRouter.Route.Form -> openForm(
+                player = player,
+                context = context,
+                route = route
+            )
         }
     }
 

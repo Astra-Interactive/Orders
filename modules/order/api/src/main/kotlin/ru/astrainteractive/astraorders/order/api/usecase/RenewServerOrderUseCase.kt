@@ -11,7 +11,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import kotlin.time.Clock
 
-internal class RenewServerOrderUseCase(
+class RenewServerOrderUseCase(
     private val orderRepository: OrderRepository,
     private val itemCatalog: ItemCatalog,
     private val orderEventPublisher: OrderEventPublisher,

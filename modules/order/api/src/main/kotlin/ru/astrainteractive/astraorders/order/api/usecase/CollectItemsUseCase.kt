@@ -9,7 +9,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.StoredItem
 import ru.astrainteractive.astraorders.order.api.util.toOrderPlayer
 import kotlin.time.Clock
 
-class CollectItemsUseCase internal constructor(
+class CollectItemsUseCase(
     private val orderOperationRepository: OrderOperationRepository,
     private val giveStoredItemsUseCase: GiveStoredItemsUseCase,
     private val clock: Clock

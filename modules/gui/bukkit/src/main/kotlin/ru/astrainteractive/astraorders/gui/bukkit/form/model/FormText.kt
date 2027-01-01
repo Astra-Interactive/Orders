@@ -7,4 +7,8 @@ internal data class FormText(
     val body: List<Component>,
     val submit: Component,
     val cancel: Component
-)
+) {
+    companion object {
+        const val MAX_INPUT_LENGTH = 64
+    }
+}

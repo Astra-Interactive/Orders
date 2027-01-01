@@ -16,7 +16,7 @@ import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import kotlin.time.Clock
 
-internal class StartPlacementUseCase(
+class StartPlacementUseCase(
     private val orderOperationRepository: OrderOperationRepository,
     private val itemCatalog: ItemCatalog,
     private val clock: Clock,

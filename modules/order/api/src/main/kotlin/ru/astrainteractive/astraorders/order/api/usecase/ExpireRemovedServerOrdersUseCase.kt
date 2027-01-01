@@ -11,7 +11,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 
-internal class ExpireRemovedServerOrdersUseCase(
+class ExpireRemovedServerOrdersUseCase(
     private val orderRepository: OrderRepository,
     configKrate: CachedKrate<PluginConfig>
 ) : Logger by JUtiltLogger("AstraOrders-ExpireRemovedServerOrdersUseCase") {

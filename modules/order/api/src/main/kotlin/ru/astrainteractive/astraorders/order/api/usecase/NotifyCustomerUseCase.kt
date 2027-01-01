@@ -15,7 +15,7 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
-class NotifyCustomerUseCase internal constructor(
+class NotifyCustomerUseCase(
     private val orderDeliveryRepository: OrderDeliveryRepository,
     private val itemCatalog: ItemCatalog,
     translationKrate: CachedKrate<PluginTranslation>

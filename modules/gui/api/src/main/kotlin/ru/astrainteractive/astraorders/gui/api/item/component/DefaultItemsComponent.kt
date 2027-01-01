@@ -11,18 +11,22 @@ import ru.astrainteractive.astraorders.core.settings.model.PluginConfig
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.gui.api.item.model.ItemsQuery
 import ru.astrainteractive.astraorders.gui.api.util.computePages
-import ru.astrainteractive.astraorders.gui.api.util.isMatching
 import ru.astrainteractive.astraorders.gui.api.util.nextAfter
+import ru.astrainteractive.astraorders.itemsearch.api.ItemSearch
+import ru.astrainteractive.astraorders.itemsearch.util.toLanguageCode
 import ru.astrainteractive.astraorders.order.api.api.ItemCatalog
 import ru.astrainteractive.astraorders.order.api.model.CatalogItem
 import ru.astrainteractive.astraorders.order.api.util.isItemAllowed
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
+import java.util.Locale
 
 internal class DefaultItemsComponent(
     query: ItemsQuery,
+    private val locale: Locale,
     private val itemCatalog: ItemCatalog,
+    private val itemSearch: ItemSearch,
     configKrate: CachedKrate<PluginConfig>
 ) : ItemsComponent, CoroutineFeature by CoroutineFeature.IO.withTimings() {
     private val config by configKrate
@@ -38,10 +42,15 @@ internal class DefaultItemsComponent(
         )
     )
 
-    private fun load(query: ItemsQuery) {
-        val items = allowedItems
-            .filter { item -> query.category == null || item.category == query.category }
-            .filter { item -> query.search == null || item.isMatching(query.search) }
+    private suspend fun findItems(query: ItemsQuery): List<CatalogItem> {
+        val items = allowedItems.filter { item -> query.category == null || item.category == query.category }
+        val search = query.search ?: return items
+        val found = itemSearch.search(search, locale.toLanguageCode()).map { item -> ItemKey(item.key) }.toSet()
+        return items.filter { item -> item.key in found }
+    }
+
+    private suspend fun load(query: ItemsQuery) {
+        val items = findItems(query)
         val sortedItems = if (query.isDescending) items.asReversed() else items
         model.update { state ->
             if (state.query != query) return@update state

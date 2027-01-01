@@ -9,7 +9,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.OrderStatus
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderStorageError
 import ru.astrainteractive.astraorders.order.api.model.OrderRequestError
 
-class CloseOrderUseCase internal constructor(
+class CloseOrderUseCase(
     private val orderRepository: OrderRepository,
     private val refundOrderUseCase: RefundOrderUseCase,
     private val expireServerOrderUseCase: ExpireServerOrderUseCase

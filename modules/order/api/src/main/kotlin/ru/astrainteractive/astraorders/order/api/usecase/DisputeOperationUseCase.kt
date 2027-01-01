@@ -6,7 +6,7 @@ import ru.astrainteractive.astraorders.order.api.model.OrderRequestError
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
-internal class DisputeOperationUseCase(
+class DisputeOperationUseCase(
     private val orderOperationRepository: OrderOperationRepository
 ) : Logger by JUtiltLogger("AstraOrders-DisputeOperationUseCase") {
     suspend operator fun invoke(operation: OrderOperation, t: Throwable?): OrderRequestError.OperationDisputed {

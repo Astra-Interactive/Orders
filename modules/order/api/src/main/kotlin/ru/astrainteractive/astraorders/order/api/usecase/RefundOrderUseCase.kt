@@ -9,7 +9,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.OrderStatus
 import ru.astrainteractive.astraorders.data.dao.order.model.RefundRequest
 import kotlin.time.Clock
 
-internal class RefundOrderUseCase(
+class RefundOrderUseCase(
     private val orderOperationRepository: OrderOperationRepository,
     private val payPlayerUseCase: PayPlayerUseCase,
     private val finishOperationUseCase: FinishOperationUseCase,

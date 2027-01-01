@@ -7,7 +7,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.Order
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderStorageError
 import ru.astrainteractive.astraorders.order.api.model.OrderDraft
 
-class PlaceOrderUseCase internal constructor(
+class PlaceOrderUseCase(
     private val startPlacementUseCase: StartPlacementUseCase,
     private val takePlacementMoneyUseCase: TakePlacementMoneyUseCase,
     private val finishOperationUseCase: FinishOperationUseCase

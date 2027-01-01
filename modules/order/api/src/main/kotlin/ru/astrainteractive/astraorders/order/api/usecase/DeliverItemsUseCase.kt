@@ -7,7 +7,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.OperationOutcome
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderId
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderOperation
 
-class DeliverItemsUseCase internal constructor(
+class DeliverItemsUseCase(
     private val startDeliveryUseCase: StartDeliveryUseCase,
     private val takeDeliveryItemsUseCase: TakeDeliveryItemsUseCase,
     private val payDeliveryUseCase: PayDeliveryUseCase,

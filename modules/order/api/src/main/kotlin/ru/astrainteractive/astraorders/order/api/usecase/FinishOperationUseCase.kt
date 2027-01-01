@@ -7,7 +7,7 @@ import ru.astrainteractive.astraorders.order.api.api.OrderEventPublisher
 import ru.astrainteractive.astraorders.order.api.util.toEvents
 import kotlin.time.Clock
 
-internal class FinishOperationUseCase(
+class FinishOperationUseCase(
     private val orderOperationRepository: OrderOperationRepository,
     private val disputeOperationUseCase: DisputeOperationUseCase,
     private val orderEventPublisher: OrderEventPublisher,

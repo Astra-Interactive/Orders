@@ -19,12 +19,23 @@ customer in a storage without a time limit.
 - [x] Storage for brought items, a full inventory loses nothing
 - [x] Paged menus with sorting, categories and search by item or player
 - [x] Item picker with search, creation and delivery forms in native dialogs
+- [x] Items are searched by their names in the client language, by English names and by ids
 - [x] Server orders from the config with a payout limit per player and period
 - [x] Notice on join about everything that was brought
 - [x] Journal of operations: an interrupted one is never repeated, an administrator completes or returns it
 - [x] Console commands for a completed order and for a digest of new orders
 - [x] English and Russian texts in each player's client language
 - [x] H2, SQLite, MySQL and MariaDB storage
+
+## Item names in other languages
+
+The server jar has only English item names, so the plugin downloads the other ones from Mojang into
+`plugins/AstraOrders/lang/<minecraft version>/<language>.json`. The language of `item_names_locale` in
+`config.yml` (`ru_ru` by default) is downloaded on start and reload, any other client language when a player who uses it
+joins or switches to it. A search downloads nothing: it reads the English names from the server jar and the names of the
+client language from that file every time, they are not kept in memory. When a download fails, the console shows the link
+and the path to save the file to by hand, and the next reload or join tries again. Until then items are found by English
+names and ids.
 
 ## Commands & permissions
 
@@ -76,9 +87,10 @@ Telegram or Discord. Nothing breaks when that plugin is off.
 | `modules/core-bukkit`       | Paper implementation of the core                                |
 | `modules/data/dao`          | Storage contracts, models and rules of money                    |
 | `modules/data/exposed`      | Database implementation                                         |
+| `modules/item-search`       | Item names of Mojang and search over items                      |
 | `modules/order/api`         | Use cases and platform contracts                                |
 | `modules/order/bukkit`      | Inventory, item catalog, wallet and console of Paper            |
-| `modules/gui/api`           | Menu state and navigation without a platform                    |
+| `modules/gui/api`           | State of menus and forms, navigation without a platform         |
 | `modules/gui/bukkit`        | Paper menus and dialogs                                         |
 | `modules/command`           | Command tree                                                    |
 | `modules/service`           | Expiry, digest, notices and completion commands                 |

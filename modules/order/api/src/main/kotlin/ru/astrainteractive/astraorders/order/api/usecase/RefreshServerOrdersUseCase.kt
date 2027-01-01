@@ -11,7 +11,7 @@ import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import ru.astrainteractive.klibs.mikro.core.util.tryCast
 import kotlin.time.Clock
 
-class RefreshServerOrdersUseCase internal constructor(
+class RefreshServerOrdersUseCase(
     private val orderRepository: OrderRepository,
     private val expireRemovedServerOrdersUseCase: ExpireRemovedServerOrdersUseCase,
     private val renewServerOrderUseCase: RenewServerOrderUseCase,

@@ -6,7 +6,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.OrderOperation
 import kotlin.Result.Companion.success
 import kotlin.time.Clock
 
-internal class RevertOperationUseCase(
+class RevertOperationUseCase(
     private val orderOperationRepository: OrderOperationRepository,
     private val disputeOperationUseCase: DisputeOperationUseCase,
     private val clock: Clock
