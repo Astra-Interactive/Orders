@@ -6,7 +6,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.Order
 import ru.astrainteractive.astraorders.order.api.api.OrderEventPublisher
 import ru.astrainteractive.astraorders.order.api.model.OrderEvent
 
-internal class ExpireServerOrderUseCase(
+class ExpireServerOrderUseCase(
     private val orderRepository: OrderRepository,
     private val orderEventPublisher: OrderEventPublisher
 ) {

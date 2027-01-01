@@ -6,7 +6,7 @@ import ru.astrainteractive.astraorders.data.dao.order.api.OrderRepository
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPlayer
 import ru.astrainteractive.astraorders.order.api.util.toOrderPlayer
 
-class FindCustomerUseCase internal constructor(
+class FindCustomerUseCase(
     private val orderRepository: OrderRepository,
     private val platformServer: PlatformServer
 ) {

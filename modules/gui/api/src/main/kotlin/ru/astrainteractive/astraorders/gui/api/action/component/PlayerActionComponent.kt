@@ -24,7 +24,7 @@ import ru.astrainteractive.astraorders.order.api.util.toOrderPlayer
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 
-class PlayerActionComponent internal constructor(
+class PlayerActionComponent(
     private val orderModule: OrderModule,
     private val itemCatalog: ItemCatalog,
     private val soundPlayer: SoundPlayer,

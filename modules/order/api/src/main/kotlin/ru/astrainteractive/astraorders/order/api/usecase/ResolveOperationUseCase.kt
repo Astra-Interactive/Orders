@@ -12,7 +12,7 @@ import ru.astrainteractive.astraorders.order.api.util.hasItemsToReturn
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 
-class ResolveOperationUseCase internal constructor(
+class ResolveOperationUseCase(
     private val disputedOperationRepository: DisputedOperationRepository,
     private val payPlayerUseCase: PayPlayerUseCase,
     private val finishOperationUseCase: FinishOperationUseCase,

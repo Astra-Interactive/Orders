@@ -4,7 +4,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.OrderOperation
 import ru.astrainteractive.astraorders.order.api.api.PlayerWallet
 import ru.astrainteractive.astraorders.order.api.model.OrderRequestError
 
-internal class PayDeliveryUseCase(
+class PayDeliveryUseCase(
     private val playerWallet: PlayerWallet,
     private val revertOperationUseCase: RevertOperationUseCase,
     private val disputeOperationUseCase: DisputeOperationUseCase

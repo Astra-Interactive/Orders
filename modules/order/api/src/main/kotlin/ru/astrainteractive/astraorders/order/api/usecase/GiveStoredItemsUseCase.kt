@@ -5,7 +5,7 @@ import ru.astrainteractive.astraorders.data.dao.order.model.OrderOperation
 import ru.astrainteractive.astraorders.order.api.api.PlayerInventoryBridge
 import kotlin.time.Clock
 
-internal class GiveStoredItemsUseCase(
+class GiveStoredItemsUseCase(
     private val orderOperationRepository: OrderOperationRepository,
     private val playerInventoryBridge: PlayerInventoryBridge,
     private val disputeOperationUseCase: DisputeOperationUseCase,

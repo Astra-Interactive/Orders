@@ -16,7 +16,7 @@ import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import kotlin.time.Clock
 
-internal class StartDeliveryUseCase(
+class StartDeliveryUseCase(
     private val orderRepository: OrderRepository,
     private val orderOperationRepository: OrderOperationRepository,
     private val playerInventoryBridge: PlayerInventoryBridge,
