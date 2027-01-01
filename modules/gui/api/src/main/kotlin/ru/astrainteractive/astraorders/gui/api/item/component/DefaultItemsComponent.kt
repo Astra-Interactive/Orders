@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.astrainteractive.astralibs.coroutines.withTimings
-import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astraorders.core.settings.model.PluginConfig
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.gui.api.item.model.ItemsQuery
@@ -21,10 +20,11 @@ import ru.astrainteractive.astraorders.order.api.util.isItemAllowed
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.getValue
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
+import java.util.Locale
 
 internal class DefaultItemsComponent(
     query: ItemsQuery,
-    private val player: OnlineKPlayer,
+    private val locale: Locale,
     private val itemCatalog: ItemCatalog,
     private val itemSearch: ItemSearch,
     configKrate: CachedKrate<PluginConfig>
@@ -45,7 +45,7 @@ internal class DefaultItemsComponent(
     private suspend fun findItems(query: ItemsQuery): List<CatalogItem> {
         val items = allowedItems.filter { item -> query.category == null || item.category == query.category }
         val search = query.search ?: return items
-        val found = itemSearch.search(search, player.locale.toLanguageCode()).map { item -> ItemKey(item.key) }.toSet()
+        val found = itemSearch.search(search, locale.toLanguageCode()).map { item -> ItemKey(item.key) }.toSet()
         return items.filter { item -> item.key in found }
     }
 

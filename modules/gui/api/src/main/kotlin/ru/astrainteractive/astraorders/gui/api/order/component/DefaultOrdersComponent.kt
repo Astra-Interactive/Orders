@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.astrainteractive.astralibs.coroutines.withTimings
-import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
 import ru.astrainteractive.astraorders.data.dao.order.api.OrderRepository
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderPage
@@ -28,12 +27,14 @@ import ru.astrainteractive.astraorders.order.api.model.CatalogItem
 import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
+import java.util.Locale
+import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 internal class DefaultOrdersComponent(
     query: OrdersQuery,
-    private val player: OnlineKPlayer,
+    private val viewer: Viewer,
     private val orderRepository: OrderRepository,
     private val itemCatalog: ItemCatalog,
     private val itemSearch: ItemSearch,
@@ -42,6 +43,11 @@ internal class DefaultOrdersComponent(
 ) : OrdersComponent,
     CoroutineFeature by CoroutineFeature.IO.withTimings(),
     Logger by JUtiltLogger("AstraOrders-OrdersComponent") {
+    data class Viewer(
+        val uuid: UUID,
+        val locale: Locale
+    )
+
     private val refreshes = MutableStateFlow(0)
 
     override val model = MutableStateFlow(
@@ -66,9 +72,9 @@ internal class DefaultOrdersComponent(
 
     private suspend fun load(query: OrdersQuery) {
         val request = OrderPageRequest(
-            customer = query.customer?.uuid ?: player.uuid.takeIf { query.isOwn },
+            customer = query.customer?.uuid ?: viewer.uuid.takeIf { query.isOwn },
             search = query.search?.let { text ->
-                val items = itemSearch.search(text, player.locale.toLanguageCode())
+                val items = itemSearch.search(text, viewer.locale.toLanguageCode())
                     .map { item -> ItemKey(item.key) }
                     .toSet()
                 OrderPageRequest.Search(customerName = text, items = items)

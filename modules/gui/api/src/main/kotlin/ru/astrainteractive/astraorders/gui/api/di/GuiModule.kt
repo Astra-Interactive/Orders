@@ -39,7 +39,7 @@ class GuiModule(
     fun buildOrdersComponent(route: GuiRouter.Route.Orders): OrdersComponent {
         return DefaultOrdersComponent(
             query = route.query,
-            player = route.player,
+            viewer = DefaultOrdersComponent.Viewer(uuid = route.player.uuid, locale = route.player.locale),
             orderRepository = dataModule.orderRepository,
             itemCatalog = platformModule.itemCatalog,
             itemSearch = itemSearchModule.itemSearch,
@@ -51,7 +51,7 @@ class GuiModule(
     fun buildItemsComponent(route: GuiRouter.Route.Items): ItemsComponent {
         return DefaultItemsComponent(
             query = route.query,
-            player = route.player,
+            locale = route.player.locale,
             itemCatalog = platformModule.itemCatalog,
             itemSearch = itemSearchModule.itemSearch,
             configKrate = coreModule.configKrate
