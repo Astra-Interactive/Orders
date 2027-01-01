@@ -22,8 +22,8 @@ internal class MojangItemNameSource(
     Logger by JUtiltLogger("AstraOrders-MojangItemNameSource") {
     private val namesByLanguage = ConcurrentHashMap<String, Deferred<Map<String, String>>>()
 
-    private fun parseNames(text: String): Map<String, String> {
-        val translations = Json.decodeFromString<Map<String, String>>(text)
+    private fun String.toItemNames(): Map<String, String> {
+        val translations = Json.decodeFromString<Map<String, String>>(this)
         return translations.filterKeys { key -> key.startsWith("item.") || key.startsWith("block.") }
     }
 
@@ -44,7 +44,7 @@ internal class MojangItemNameSource(
         }
         languageClient.fetch(url)
             .mapCatching { text ->
-                parseNames(text)
+                text.toItemNames()
                 folder.mkdirs()
                 val partFile = folder.resolve("$language.${UUID.randomUUID()}.part").toPath()
                 Files.writeString(partFile, text)
@@ -67,7 +67,8 @@ internal class MojangItemNameSource(
         val file = folder.resolve("$language.json")
         if (!file.exists()) download(language, file)
         if (!file.exists()) return emptyMap()
-        return runCatching { parseNames(file.readText()) }
+        return runCatching { file.readText() }
+            .mapCatching { text -> text.toItemNames() }
             .onFailure { t -> error(t) { "Could not read ${file.absolutePath}, delete it to download it again" } }
             .getOrDefault(emptyMap())
     }

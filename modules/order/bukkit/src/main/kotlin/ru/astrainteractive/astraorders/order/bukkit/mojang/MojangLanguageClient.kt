@@ -1,6 +1,7 @@
 package ru.astrainteractive.astraorders.order.bukkit.mojang
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -41,7 +42,7 @@ internal class MojangLanguageClient(
             val version = requestJson(MANIFEST_URL)
                 .getValue("versions")
                 .jsonArray
-                .map { element -> element.jsonObject }
+                .map(JsonElement::jsonObject)
                 .firstOrNull { version -> version.readText("id") == minecraftVersion }
             checkNotNull(version) { "Mojang does not list Minecraft $minecraftVersion" }
             val assetIndex = requestJson(version.readText("url")).getValue("assetIndex").jsonObject
