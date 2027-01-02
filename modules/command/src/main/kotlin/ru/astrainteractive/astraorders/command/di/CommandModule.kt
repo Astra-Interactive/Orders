@@ -1,19 +1,22 @@
 package ru.astrainteractive.astraorders.command.di
 
+import ru.astrainteractive.astralibs.command.api.exception.DefaultCommandExceptionHandler
 import ru.astrainteractive.astralibs.command.api.registrar.registerWhenReady
+import ru.astrainteractive.astralibs.command.api.reload.appendReloadSubcommand
+import ru.astrainteractive.astralibs.command.api.reload.reloadCommand
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
-import ru.astrainteractive.astraorders.command.api.CommandExceptionHandler
 import ru.astrainteractive.astraorders.command.order.command.AdminActionExecutor
 import ru.astrainteractive.astraorders.command.order.command.AdminLiteralArgumentBuilder
 import ru.astrainteractive.astraorders.command.order.command.OrderCommandExecutor
 import ru.astrainteractive.astraorders.command.order.command.OrderLiteralArgumentBuilder
-import ru.astrainteractive.astraorders.command.reload.command.ReloadLiteralArgumentBuilder
 import ru.astrainteractive.astraorders.core.di.CoreModule
+import ru.astrainteractive.astraorders.core.settings.model.PluginPermission
 import ru.astrainteractive.astraorders.data.dao.order.di.OrderDataModule
 import ru.astrainteractive.astraorders.gui.api.di.GuiModule
 import ru.astrainteractive.astraorders.gui.api.router.api.GuiRouter
 import ru.astrainteractive.astraorders.order.api.di.OrderModule
 import ru.astrainteractive.astraorders.order.api.di.OrderPlatformModule
+import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 
 class CommandModule(
     coreModule: CoreModule,
@@ -23,10 +26,14 @@ class CommandModule(
     guiModule: GuiModule,
     router: GuiRouter
 ) {
-    private val commandExceptionHandler = CommandExceptionHandler(
+    private val commandExceptionHandler = DefaultCommandExceptionHandler(
         multiplatformCommand = coreModule.multiplatformCommand,
-        translationKrate = coreModule.pluginTranslationKrate
+        messagesProvider = { coreModule.pluginTranslationKrate.cachedValue.error },
+        logger = JUtiltLogger("AstraOrders-CommandExceptionHandler")
     )
+
+    private val multiplatformCommand = coreModule.multiplatformCommand
+        .withFailureHandler(commandExceptionHandler::onFailure)
 
     private val executor = OrderCommandExecutor(
         router = router,
@@ -45,12 +52,10 @@ class CommandModule(
     )
 
     private val orderLiteralArgumentBuilder = OrderLiteralArgumentBuilder(
-        multiplatformCommand = coreModule.multiplatformCommand,
-        commandExceptionHandler = commandExceptionHandler,
+        multiplatformCommand = multiplatformCommand,
         executor = executor,
         adminLiteralArgumentBuilder = AdminLiteralArgumentBuilder(
-            multiplatformCommand = coreModule.multiplatformCommand,
-            commandExceptionHandler = commandExceptionHandler,
+            multiplatformCommand = multiplatformCommand,
             executor = executor
         ),
         itemCatalog = platformModule.itemCatalog,
@@ -58,16 +63,23 @@ class CommandModule(
         configKrate = coreModule.configKrate
     )
 
-    private val reloadLiteralArgumentBuilder = ReloadLiteralArgumentBuilder(
-        lifecyclePlugin = coreModule.lifecyclePlugin,
-        multiplatformCommand = coreModule.multiplatformCommand,
-        commandExceptionHandler = commandExceptionHandler,
-        translationKrate = coreModule.pluginTranslationKrate
-    )
-
     private val nodes = orderLiteralArgumentBuilder.build()
-        .onEach(reloadLiteralArgumentBuilder::appendTo)
-        .plus(reloadLiteralArgumentBuilder.build())
+        .onEach { parent ->
+            multiplatformCommand.appendReloadSubcommand(
+                parent = parent,
+                permission = PluginPermission.Reload,
+                lifecycle = coreModule.lifecyclePlugin,
+                messagesProvider = { coreModule.pluginTranslationKrate.cachedValue.reload }
+            )
+        }
+        .plus(
+            multiplatformCommand.reloadCommand(
+                alias = "aordersreload",
+                permission = PluginPermission.Reload,
+                lifecycle = coreModule.lifecyclePlugin,
+                messagesProvider = { coreModule.pluginTranslationKrate.cachedValue.reload }
+            )
+        )
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = { coreModule.commandRegistrarContext.registerWhenReady(nodes, coreModule.unconfinedScope) }

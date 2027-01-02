@@ -4,12 +4,12 @@ import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.component.PlaceholderReplacement
 import ru.astrainteractive.astralibs.localization.component.replace
 import ru.astrainteractive.astralibs.localization.component.replaceAll
+import ru.astrainteractive.astralibs.localization.duration.toLocalizableComponent
 import ru.astrainteractive.astraorders.core.settings.model.PluginTranslation
 import ru.astrainteractive.astraorders.data.dao.order.model.Order
 import ru.astrainteractive.astraorders.data.dao.order.util.computeRefund
 import ru.astrainteractive.astraorders.data.dao.order.util.toText
 import ru.astrainteractive.astraorders.order.api.util.resolveCustomerName
-import ru.astrainteractive.astraorders.order.api.util.toText
 import java.math.RoundingMode
 import kotlin.time.Instant
 
@@ -39,6 +39,6 @@ internal fun buildOrderLore(order: Order, translation: PluginTranslation, now: I
             PlaceholderReplacement.plain("%price%", order.computePriceText())
         ),
         info.rewardLeft.replace("%money%", order.computeRefund().toText()),
-        info.timeLeft.replace("%time%", order.expiresAt.minus(now).toText(translation.time))
+        info.timeLeft.replace("%time%", order.expiresAt.minus(now).toLocalizableComponent(translation.time))
     )
 }
