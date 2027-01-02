@@ -1,6 +1,6 @@
 package ru.astrainteractive.astraorders.integrationpapi.di
 
-import org.bukkit.Bukkit
+import ru.astrainteractive.astralibs.expansion.asLifecycle
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astraorders.core.di.CoreModule
 import ru.astrainteractive.astraorders.data.dao.order.di.OrderDataModule
@@ -20,14 +20,29 @@ class PapiModule(
         clock = coreModule.clock
     )
 
+    private val expansionLifecycleLazy = lazy {
+        OrdersPlaceholderExpansion(completedOrderCounter).asLifecycle(coreModule.pluginStatusProvider)
+    }
+
     val lifecycle: Lifecycle = Lifecycle.Lambda(
         onEnable = {
-            if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return@Lambda
-            OrdersPlaceholderExpansion(completedOrderCounter).register()
+            if (!coreModule.pluginStatusProvider.isPluginEnabled(PLACEHOLDER_API_PLUGIN)) return@Lambda
             completedOrderCounter.onEnable()
+            expansionLifecycleLazy.value.onEnable()
+        },
+        onReload = {
+            if (!coreModule.pluginStatusProvider.isPluginEnabled(PLACEHOLDER_API_PLUGIN)) return@Lambda
+            expansionLifecycleLazy.value.onReload()
         },
         onDisable = {
+            if (expansionLifecycleLazy.isInitialized()) {
+                expansionLifecycleLazy.value.onDisable()
+            }
             completedOrderCounter.onDisable()
         }
     )
+
+    companion object {
+        private const val PLACEHOLDER_API_PLUGIN = "PlaceholderAPI"
+    }
 }

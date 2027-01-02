@@ -11,8 +11,6 @@ internal class OrdersPlaceholderExpansion(
     "RomanMakeev",
     "1.0.0"
 ) {
-    override fun persist(): Boolean = true
-
     override fun onRequest(player: OfflinePlayer?, params: String): String? {
         if (player == null) return null
         return when (params) {
