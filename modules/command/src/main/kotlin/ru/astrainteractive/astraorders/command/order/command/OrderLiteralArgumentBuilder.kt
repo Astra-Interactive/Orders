@@ -8,7 +8,6 @@ import com.mojang.brigadier.context.CommandContext
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 import ru.astrainteractive.astralibs.server.bridge.PlatformServer
 import ru.astrainteractive.astralibs.server.player.OnlineKPlayer
-import ru.astrainteractive.astraorders.command.api.CommandExceptionHandler
 import ru.astrainteractive.astraorders.core.settings.model.PluginConfig
 import ru.astrainteractive.astraorders.core.settings.model.PluginPermission
 import ru.astrainteractive.astraorders.data.dao.order.model.ItemKey
@@ -22,7 +21,6 @@ import ru.astrainteractive.klibs.kstorage.api.getValue
 
 internal class OrderLiteralArgumentBuilder(
     private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler,
     private val executor: OrderCommandExecutor,
     private val adminLiteralArgumentBuilder: AdminLiteralArgumentBuilder,
     private val itemCatalog: ItemCatalog,
@@ -64,7 +62,7 @@ internal class OrderLiteralArgumentBuilder(
                         "reward",
                         DoubleArgumentType.doubleArg(0.0, MAX_REWARD)
                     ) { rewardArg ->
-                        runs(commandExceptionHandler::onFailure) { ctx ->
+                        runs { ctx ->
                             val draft = OrderDraft(
                                 item = ItemKey(NAMESPACE + ctx.requireArgument(itemArg).lowercase()),
                                 amount = ctx.requireArgument(amountArg),
@@ -86,7 +84,7 @@ internal class OrderLiteralArgumentBuilder(
                     StringArgumentType.word()
                 ) { nameArg ->
                     hints(::findPlayerHints)
-                    runs(commandExceptionHandler::onFailure) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.Use)
                         val command = OrderCommand.BrowseCustomer(
                             player = ctx.requirePlayer(),
@@ -107,7 +105,7 @@ internal class OrderLiteralArgumentBuilder(
                     "text",
                     StringArgumentType.greedyString()
                 ) { textArg ->
-                    runs(commandExceptionHandler::onFailure) { ctx ->
+                    runs { ctx ->
                         val command = OrderCommand.Browse(
                             player = ctx.requirePlayer(),
                             search = ctx.requireArgument(textArg),
@@ -118,7 +116,7 @@ internal class OrderLiteralArgumentBuilder(
                 }
             }
             literal("my") {
-                runs(commandExceptionHandler::onFailure) { ctx ->
+                runs { ctx ->
                     val command = OrderCommand.Browse(
                         player = ctx.requirePlayer(),
                         search = null,
@@ -128,13 +126,13 @@ internal class OrderLiteralArgumentBuilder(
                 }
             }
             literal("storage") {
-                runs(commandExceptionHandler::onFailure) { ctx ->
+                runs { ctx ->
                     executor.execute(OrderCommand.OpenStorage(ctx.requirePlayer()))
                 }
             }
             literal("create") {
                 appendPlacement()
-                runs(commandExceptionHandler::onFailure) { ctx ->
+                runs { ctx ->
                     executor.execute(OrderCommand.ChooseItem(ctx.requirePlayer()))
                 }
             }
@@ -146,7 +144,7 @@ internal class OrderLiteralArgumentBuilder(
             command(alias) {
                 appendMenus()
                 adminLiteralArgumentBuilder.appendTo(this)
-                runs(commandExceptionHandler::onFailure) { ctx ->
+                runs { ctx ->
                     val command = OrderCommand.Browse(
                         player = ctx.requirePlayer(),
                         search = null,

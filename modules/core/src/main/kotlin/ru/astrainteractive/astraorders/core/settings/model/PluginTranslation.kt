@@ -4,6 +4,10 @@ package ru.astrainteractive.astraorders.core.settings.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.astralibs.command.api.exception.CommandErrorMessages
+import ru.astrainteractive.astralibs.command.api.reload.ReloadMessages
+import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
+import ru.astrainteractive.astralibs.localization.duration.DurationTranslation
 import ru.astrainteractive.astralibs.localization.locale.MinecraftLocales
 import ru.astrainteractive.astralibs.localization.text.LocalizedText
 
@@ -243,12 +247,18 @@ data class PluginTranslation(
         @SerialName("days_hours")
         val daysHours: LocalizedText = localized(en = "%days%d %hours%h", ru = "%days% дн. %hours% ч."),
         @SerialName("hours_minutes")
-        val hoursMinutes: LocalizedText = localized(en = "%hours%h %minutes%m", ru = "%hours% ч. %minutes% мин."),
+        override val hoursMinutes: LocalizedText = localized(
+            en = "%hours%h %minutes%m",
+            ru = "%hours% ч. %minutes% мин."
+        ),
         @SerialName("minutes")
-        val minutes: LocalizedText = localized(en = "%minutes%m", ru = "%minutes% мин."),
+        override val minutes: LocalizedText = localized(en = "%minutes%m", ru = "%minutes% мин."),
         @SerialName("seconds")
-        val seconds: LocalizedText = localized(en = "%seconds%s", ru = "%seconds% сек.")
-    )
+        override val seconds: LocalizedText = localized(en = "%seconds%s", ru = "%seconds% сек.")
+    ) : DurationTranslation {
+        override val daysHoursMinutes: LocalizableComponent
+            get() = daysHours
+    }
 
     @Serializable
     data class Notice(
@@ -326,15 +336,21 @@ data class PluginTranslation(
     @Serializable
     data class Reload(
         @SerialName("started")
-        val started: LocalizedText = prefixed(en = "&#dbbb18Reloading the plugin", ru = "&#dbbb18Перезагружаю плагин"),
+        override val started: LocalizedText = prefixed(
+            en = "&#dbbb18Reloading the plugin",
+            ru = "&#dbbb18Перезагружаю плагин"
+        ),
         @SerialName("completed")
-        val completed: LocalizedText = prefixed(en = "&#42f596Reload complete", ru = "&#42f596Плагин перезагружен")
-    )
+        override val completed: LocalizedText = prefixed(
+            en = "&#42f596Reload complete",
+            ru = "&#42f596Плагин перезагружен"
+        )
+    ) : ReloadMessages
 
     @Serializable
     data class Error(
         @SerialName("no_permission")
-        val noPermission: LocalizedText = prefixed(
+        override val noPermission: LocalizedText = prefixed(
             en = "&#f55442You don't have permission",
             ru = "&#f55442У вас нет прав"
         ),
@@ -344,7 +360,10 @@ data class PluginTranslation(
             ru = "&#f55442Эта команда только для игроков"
         ),
         @SerialName("wrong_usage")
-        val wrongUsage: LocalizedText = prefixed(en = "&#f55442Wrong usage", ru = "&#f55442Команда введена неверно"),
+        override val wrongUsage: LocalizedText = prefixed(
+            en = "&#f55442Wrong usage",
+            ru = "&#f55442Команда введена неверно"
+        ),
         @SerialName("item_not_allowed")
         val itemNotAllowed: LocalizedText = prefixed(
             en = "&#f55442You can't order this item",
@@ -446,7 +465,19 @@ data class PluginTranslation(
         ),
         @SerialName("unexpected")
         val unexpected: LocalizedText = prefixed(en = "&#f55442Unexpected error", ru = "&#f55442Непредвиденная ошибка")
-    )
+    ) : CommandErrorMessages {
+        override val playersOnly: LocalizableComponent
+            get() = onlyPlayerCommand
+
+        override val playerNotFound: LocalizableComponent
+            get() = wrongUsage
+
+        override val invalidArgument: LocalizableComponent
+            get() = wrongUsage
+
+        override val unknownError: LocalizableComponent
+            get() = unexpected
+    }
 
     companion object {
         private val Prefix = localized(en = "&7[&6ORDERS&7] ", ru = "&7[&6ЗАКАЗЫ&7] ")

@@ -4,6 +4,7 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
+import ru.astrainteractive.astralibs.lifecycle.asLifecycle
 import ru.astrainteractive.astraorders.command.di.CommandModule
 import ru.astrainteractive.astraorders.core.di.BukkitCoreModule
 import ru.astrainteractive.astraorders.data.exposed.di.ExposedModule
@@ -77,7 +78,7 @@ internal class RootModule(plugin: LifecyclePlugin) {
         router = bukkitGuiModule.router
     )
 
-    private val lifecycles = listOf(
+    private val childLifecycle: Lifecycle = listOf(
         coreModule.lifecycle,
         itemSearchModule.lifecycle,
         exposedModule.lifecycle,
@@ -85,17 +86,17 @@ internal class RootModule(plugin: LifecyclePlugin) {
         serviceModule.lifecycle,
         papiModule.lifecycle,
         commandModule.lifecycle
-    )
+    ).asLifecycle(logger = coreModule)
 
     val lifecycle: Lifecycle = Lifecycle.Lambda(
-        onEnable = { lifecycles.forEach(Lifecycle::onEnable) },
+        onEnable = { childLifecycle.onEnable() },
         onReload = {
             Bukkit.getOnlinePlayers().forEach(Player::closeInventory)
-            lifecycles.forEach(Lifecycle::onReload)
+            childLifecycle.onReload()
         },
         onDisable = {
             Bukkit.getOnlinePlayers().forEach(Player::closeInventory)
-            lifecycles.asReversed().forEach(Lifecycle::onDisable)
+            childLifecycle.onDisable()
         }
     )
 }

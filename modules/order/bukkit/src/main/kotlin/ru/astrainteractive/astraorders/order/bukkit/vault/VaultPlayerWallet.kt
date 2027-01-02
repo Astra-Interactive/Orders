@@ -2,7 +2,7 @@ package ru.astrainteractive.astraorders.order.bukkit.vault
 
 import kotlinx.coroutines.withContext
 import ru.astrainteractive.astralibs.economy.EconomyFacade
-import ru.astrainteractive.astraorders.core.economy.api.CurrencyEconomyProviderResolver
+import ru.astrainteractive.astralibs.economy.EconomyFacadeResolver
 import ru.astrainteractive.astraorders.core.settings.model.PluginConfig
 import ru.astrainteractive.astraorders.data.dao.order.model.Money
 import ru.astrainteractive.astraorders.data.dao.order.util.toDouble
@@ -16,15 +16,15 @@ import java.util.UUID
 import kotlin.Result.Companion.success
 
 internal class VaultPlayerWallet(
-    private val economyProviderResolver: CurrencyEconomyProviderResolver,
+    private val economyFacadeResolver: EconomyFacadeResolver,
     private val dispatchers: KotlinDispatchers,
     configKrate: CachedKrate<PluginConfig>
 ) : PlayerWallet {
     private val config by configKrate
 
     private fun findEconomy(): EconomyFacade? {
-        val currencyId = config.currencyId ?: return economyProviderResolver.findDefault()
-        return economyProviderResolver.findByCurrencyId(currencyId)
+        val currencyId = config.currencyId ?: return economyFacadeResolver.findDefault()
+        return economyFacadeResolver.findByCurrencyId(currencyId)
     }
 
     private suspend fun transfer(

@@ -3,7 +3,6 @@ package ru.astrainteractive.astraorders.command.order.command
 import com.mojang.brigadier.arguments.LongArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
-import ru.astrainteractive.astraorders.command.api.CommandExceptionHandler
 import ru.astrainteractive.astraorders.core.settings.model.PluginPermission
 import ru.astrainteractive.astraorders.data.dao.order.model.OperationId
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderId
@@ -11,7 +10,6 @@ import ru.astrainteractive.astraorders.order.api.model.OperationResolution
 
 internal class AdminLiteralArgumentBuilder(
     private val multiplatformCommand: MultiplatformCommand,
-    private val commandExceptionHandler: CommandExceptionHandler,
     private val executor: OrderCommandExecutor
 ) {
     private fun LiteralArgumentBuilder<Any>.appendResolution(alias: String, decision: OperationResolution.Decision) {
@@ -21,7 +19,7 @@ internal class AdminLiteralArgumentBuilder(
                     "operation",
                     LongArgumentType.longArg(1)
                 ) { idArg ->
-                    runs(commandExceptionHandler::onFailure) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.Admin)
                         val resolution = OperationResolution(
                             operationId = OperationId(ctx.requireArgument(idArg)),
@@ -31,7 +29,7 @@ internal class AdminLiteralArgumentBuilder(
                         executor.execute(OrderCommand.Resolve(ctx.getSender(), resolution))
                     }
                     literal(RECORD_ONLY) {
-                        runs(commandExceptionHandler::onFailure) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.Admin)
                             val resolution = OperationResolution(
                                 operationId = OperationId(ctx.requireArgument(idArg)),
@@ -52,7 +50,7 @@ internal class AdminLiteralArgumentBuilder(
                 appendResolution("complete", OperationResolution.Decision.COMPLETE)
                 appendResolution("return", OperationResolution.Decision.REVERT)
                 literal("pending") {
-                    runs(commandExceptionHandler::onFailure) { ctx ->
+                    runs { ctx ->
                         ctx.requirePermission(PluginPermission.Admin)
                         executor.execute(OrderCommand.ShowPending(ctx.getSender()))
                     }
@@ -62,7 +60,7 @@ internal class AdminLiteralArgumentBuilder(
                         "order",
                         LongArgumentType.longArg(1)
                     ) { idArg ->
-                        runs(commandExceptionHandler::onFailure) { ctx ->
+                        runs { ctx ->
                             ctx.requirePermission(PluginPermission.Admin)
                             val orderId = OrderId(ctx.requireArgument(idArg))
                             executor.execute(OrderCommand.Close(ctx.getSender(), orderId))

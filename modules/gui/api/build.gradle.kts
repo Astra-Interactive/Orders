@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.klibs.mikro.core)
     implementation(libs.klibs.mikro.extensions)
     implementation(libs.kotlin.coroutines.core)
+    implementation(libs.minecraft.astralibs.command)
     implementation(libs.minecraft.astralibs.core)
     implementation(projects.modules.core)
     implementation(projects.modules.data.dao)

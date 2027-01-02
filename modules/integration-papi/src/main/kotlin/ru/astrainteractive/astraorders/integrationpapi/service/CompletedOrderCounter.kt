@@ -1,7 +1,8 @@
 package ru.astrainteractive.astraorders.integrationpapi.service
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.filterIsInstance
@@ -9,6 +10,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astraorders.data.dao.order.api.OrderRepository
 import ru.astrainteractive.astraorders.data.dao.order.model.CustomerDelivery
@@ -24,14 +27,17 @@ import kotlin.time.Duration.Companion.days
 internal class CompletedOrderCounter(
     private val orderRepository: OrderRepository,
     private val orderEventPublisher: OrderEventPublisher,
-    private val ioScope: CoroutineScope,
+    ioScope: CoroutineScope,
     private val clock: Clock
 ) : CompletedOrderCounts,
     Lifecycle,
     Logger by JUtiltLogger("AstraOrders-CompletedOrderCounter") {
     private val counts = MutableStateFlow<Map<UUID, Int>>(emptyMap())
     private val customerDeliveries = MutableStateFlow<List<CustomerDelivery>>(emptyList())
-    private var job: Job? = null
+    private val counterScope: CoroutineScope = ioScope.coroutineContext.job
+        .let(::SupervisorJob)
+        .let(ioScope.coroutineContext::plus)
+        .let(::CoroutineScope)
 
     override fun countCompleted(player: UUID): Int = counts.value[player] ?: 0
 
@@ -43,23 +49,24 @@ internal class CompletedOrderCounter(
     }
 
     override fun onEnable() {
-        job = orderEventPublisher.events
+        counterScope.coroutineContext.cancelChildren()
+        orderEventPublisher.events
             .filterIsInstance<OrderEvent.Completed>()
             .map { }
             .onStart { emit(Unit) }
             .conflate()
             .onEach {
                 orderRepository.loadCompletedOrderCounts()
-                    .onSuccess { loaded -> counts.value = loaded }
+                    .onSuccess { loaded -> counts.update { loaded } }
                     .onFailure { t -> error(t) { "#onEnable could not count completed orders" } }
                 orderRepository.loadLatestCustomerDeliveries(since = clock.now() - 7.days)
-                    .onSuccess { loaded -> customerDeliveries.value = loaded }
+                    .onSuccess { loaded -> customerDeliveries.update { loaded } }
                     .onFailure { t -> error(t) { "#onEnable could not load the customers of the week" } }
             }
-            .launchIn(ioScope)
+            .launchIn(counterScope)
     }
 
     override fun onDisable() {
-        job?.cancel()
+        counterScope.coroutineContext.cancelChildren()
     }
 }

@@ -19,7 +19,7 @@ class OrderBukkitModule(coreModule: CoreModule) : OrderPlatformModule {
     override val serverConsole: ServerConsole = BukkitServerConsole(coreModule.dispatchers)
 
     override val playerWallet: PlayerWallet = VaultPlayerWallet(
-        economyProviderResolver = coreModule.economyProviderFactory,
+        economyFacadeResolver = coreModule.economyFacadeResolver,
         dispatchers = coreModule.dispatchers,
         configKrate = coreModule.configKrate
     )

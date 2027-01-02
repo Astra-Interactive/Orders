@@ -1,13 +1,12 @@
 package ru.astrainteractive.astraorders.gui.bukkit.order.gui
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import net.kyori.adventure.text.Component
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryOpenEvent
 import ru.astrainteractive.astralibs.coroutines.withTimings
 import ru.astrainteractive.astralibs.localization.component.replace
+import ru.astrainteractive.astralibs.menu.core.bindState
 import ru.astrainteractive.astralibs.menu.core.setInventorySlot
 import ru.astrainteractive.astralibs.menu.inventory.api.InventoryMenu
 import ru.astrainteractive.astralibs.menu.inventory.model.InventorySize
@@ -57,6 +56,8 @@ internal class OrdersMenu(
     override val childComponents: List<CoroutineScope> = listOf(component)
 
     override val inventorySize: InventorySize = InventorySize.XL
+
+    override val cancelClicksByDefault: Boolean = true
 
     override val title: Component = context.render(
         with(context.translation.menu) {
@@ -236,14 +237,11 @@ internal class OrdersMenu(
 
     override fun onInventoryOpenEvent(e: InventoryOpenEvent) {
         context.soundPlayer.play(context.player, context.config.sounds.open)
-        component.model
-            .onEach { render() }
-            .launchIn(menuScope)
+        bindState(component.model, context.dispatchers.Main)
     }
 
     override fun onInventoryClickEvent(e: InventoryClickEvent) {
         super.onInventoryClickEvent(e)
-        e.isCancelled = true
         if (e.clickedInventory != e.view.bottomInventory) return
         val ownItem = e.currentItem?.takeIf { stack -> !stack.isEmpty } ?: return
         playClick()

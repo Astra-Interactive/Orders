@@ -20,7 +20,7 @@ class BukkitGuiModule(
     itemSearchModule: ItemSearchModule
 ) {
     private val soundPlayer: SoundPlayer = BukkitSoundPlayer()
-    private val buttonModule = BukkitButtonModule()
+    private val buttonModule = BukkitButtonModule(coreModule.pluginStatusProvider)
 
     val guiModule = GuiModule(
         coreModule = coreModule,

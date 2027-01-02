@@ -4,6 +4,7 @@ import ru.astrainteractive.astralibs.localization.component.LocalizableComponent
 import ru.astrainteractive.astralibs.localization.component.PlaceholderReplacement
 import ru.astrainteractive.astralibs.localization.component.replace
 import ru.astrainteractive.astralibs.localization.component.replaceAll
+import ru.astrainteractive.astralibs.localization.duration.toLocalizableComponent
 import ru.astrainteractive.astraorders.core.settings.model.PluginTranslation
 import ru.astrainteractive.astraorders.data.dao.order.model.OrderStorageError
 import ru.astrainteractive.astraorders.data.dao.order.util.toText
@@ -21,7 +22,10 @@ private fun resolveStorageErrorMessage(
         is OrderStorageError.OwnOrder -> error.ownOrder
         is OrderStorageError.OrderBusy -> error.orderBusy
         is OrderStorageError.TooManyOrders -> error.tooManyOrders.replace("%limit%", "${t.limit}")
-        is OrderStorageError.CooldownActive -> error.cooldown.replace("%time%", t.left.toText(translation.time))
+        is OrderStorageError.CooldownActive -> error.cooldown.replace(
+            "%time%",
+            t.left.toLocalizableComponent(translation.time)
+        )
         is OrderStorageError.ServerPayoutLimitReached -> {
             error.serverPayoutLimit.replace("%limit%", t.limit.toText())
         }

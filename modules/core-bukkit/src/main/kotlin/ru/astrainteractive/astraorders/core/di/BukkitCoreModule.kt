@@ -1,34 +1,31 @@
 package ru.astrainteractive.astraorders.core.di
 
-import com.charleskorn.kaml.PolymorphismStyle
-import com.charleskorn.kaml.Yaml
-import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.serialization.StringFormat
 import ru.astrainteractive.astralibs.command.api.brigadier.command.MultiplatformCommand
 import ru.astrainteractive.astralibs.command.api.brigadier.command.PaperMultiplatformCommands
 import ru.astrainteractive.astralibs.command.api.registrar.CommandRegistrarContext
 import ru.astrainteractive.astralibs.command.api.registrar.PaperCommandRegistrarContext
 import ru.astrainteractive.astralibs.coroutines.DefaultBukkitDispatchers
-import ru.astrainteractive.astralibs.coroutines.withTimings
+import ru.astrainteractive.astralibs.coroutines.DefaultCoroutineScopes
+import ru.astrainteractive.astralibs.economy.EconomyFacadeResolver
+import ru.astrainteractive.astralibs.economy.VaultEconomyFacadeResolver
 import ru.astrainteractive.astralibs.event.EventListener
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
 import ru.astrainteractive.astralibs.lifecycle.LifecyclePlugin
+import ru.astrainteractive.astralibs.lifecycle.compositeLifecycle
 import ru.astrainteractive.astralibs.menu.event.DefaultInventoryClickEvent
 import ru.astrainteractive.astralibs.server.bridge.BukkitPlatformServer
 import ru.astrainteractive.astralibs.server.bridge.PlatformServer
+import ru.astrainteractive.astralibs.server.plugin.PluginStatusProvider
+import ru.astrainteractive.astralibs.server.plugin.asPluginStatusProvider
 import ru.astrainteractive.astralibs.util.YamlStringFormat
 import ru.astrainteractive.astralibs.util.parseOrWriteIntoDefault
-import ru.astrainteractive.astraorders.core.economy.api.CurrencyEconomyProviderResolver
-import ru.astrainteractive.astraorders.core.economy.vault.VaultCurrencyEconomyProviderResolver
 import ru.astrainteractive.astraorders.core.settings.model.PluginConfig
 import ru.astrainteractive.astraorders.core.settings.model.PluginTranslation
 import ru.astrainteractive.klibs.kstorage.api.CachedKrate
 import ru.astrainteractive.klibs.kstorage.api.asCachedKrate
 import ru.astrainteractive.klibs.kstorage.api.impl.DefaultMutableKrate
-import ru.astrainteractive.klibs.mikro.core.coroutines.CoroutineFeature
 import ru.astrainteractive.klibs.mikro.core.logging.JUtiltLogger
 import ru.astrainteractive.klibs.mikro.core.logging.Logger
 import kotlin.time.Clock
@@ -45,16 +42,12 @@ interface BukkitCoreModule : CoreModule {
         override val clock: Clock = Clock.System
         override val multiplatformCommand = MultiplatformCommand(PaperMultiplatformCommands())
         override val platformServer: PlatformServer = BukkitPlatformServer()
+        override val pluginStatusProvider: PluginStatusProvider = lifecyclePlugin.server.pluginManager
+            .asPluginStatusProvider()
 
         override val inventoryClickEventListener = DefaultInventoryClickEvent()
 
-        override val yamlStringFormat: StringFormat = YamlStringFormat(
-            configuration = Yaml.default.configuration.copy(
-                encodeDefaults = true,
-                strictMode = false,
-                polymorphismStyle = PolymorphismStyle.Property
-            ),
-        )
+        override val yamlStringFormat: StringFormat = YamlStringFormat.withPropertyPolymorphism()
 
         override val configKrate: CachedKrate<PluginConfig> = DefaultMutableKrate(
             factory = ::PluginConfig,
@@ -80,52 +73,48 @@ interface BukkitCoreModule : CoreModule {
 
         override val dispatchers = DefaultBukkitDispatchers(lifecyclePlugin)
 
-        override val ioScope = CoroutineFeature
-            .Default(dispatchers.IO + SupervisorJob() + buildCoroutineExceptionHandler())
-            .withTimings()
+        private val coroutineScopes = DefaultCoroutineScopes(
+            dispatchers = dispatchers,
+            logger = JUtiltLogger("AstraOrders-CoroutineExceptionHandler")
+        )
 
-        override val mainScope: CoroutineScope by lazy {
-            CoroutineFeature
-                .Default(dispatchers.Main + SupervisorJob() + buildCoroutineExceptionHandler())
-                .withTimings()
-        }
+        override val ioScope: CoroutineScope = coroutineScopes.ioScope
 
-        override val unconfinedScope: CoroutineScope = CoroutineFeature
-            .Default(dispatchers.Unconfined + SupervisorJob() + buildCoroutineExceptionHandler())
-            .withTimings()
+        override val mainScope: CoroutineScope
+            get() = coroutineScopes.mainScope
+
+        override val unconfinedScope: CoroutineScope = coroutineScopes.unconfinedScope
 
         override val commandRegistrarContext: CommandRegistrarContext = PaperCommandRegistrarContext(
             mainScope = unconfinedScope,
             plugin = lifecyclePlugin
         )
 
-        override val economyProviderFactory: CurrencyEconomyProviderResolver = VaultCurrencyEconomyProviderResolver(
-            lifecyclePlugin
+        override val economyFacadeResolver: EconomyFacadeResolver = VaultEconomyFacadeResolver(
+            plugin = lifecyclePlugin,
+            pluginStatusProvider = pluginStatusProvider,
+            logger = JUtiltLogger("AstraOrders-EconomyFacadeResolver")
+        )
+
+        private val inventoryLifecycle: Lifecycle = Lifecycle.Lambda(
+            onEnable = { inventoryClickEventListener.onEnable(lifecyclePlugin) },
+            onDisable = { inventoryClickEventListener.onDisable() }
+        )
+
+        private val settingsLifecycle: Lifecycle = Lifecycle.Lambda(
+            onReload = {
+                configKrate.getValue()
+                pluginTranslationKrate.getValue()
+            }
         )
 
         override val lifecycle: Lifecycle by lazy {
-            Lifecycle.Lambda(
-                onEnable = {
-                    inventoryClickEventListener.onEnable(lifecyclePlugin)
-                },
-                onDisable = {
-                    inventoryClickEventListener.onDisable()
-                    unconfinedScope.cancel()
-                    ioScope.cancel()
-                    mainScope.cancel()
-                },
-                onReload = {
-                    configKrate.getValue()
-                    pluginTranslationKrate.getValue()
-                }
+            compositeLifecycle(
+                coroutineScopes,
+                inventoryLifecycle,
+                settingsLifecycle,
+                logger = this
             )
-        }
-
-        private fun buildCoroutineExceptionHandler(): CoroutineExceptionHandler {
-            return CoroutineExceptionHandler { _, t ->
-                val logger = JUtiltLogger("AstraOrders-CoroutineExceptionHandler")
-                logger.error(t) { "Error happened inside global coroutine scope!" }
-            }
         }
     }
 }
