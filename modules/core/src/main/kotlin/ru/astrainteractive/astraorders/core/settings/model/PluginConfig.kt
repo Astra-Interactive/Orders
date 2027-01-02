@@ -3,9 +3,9 @@ package ru.astrainteractive.astraorders.core.settings.model
 import com.charleskorn.kaml.YamlComment
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import ru.astrainteractive.astralibs.economy.CurrencyId
 import ru.astrainteractive.astralibs.localization.locale.MinecraftLocaleSerializer
 import ru.astrainteractive.astralibs.localization.locale.MinecraftLocales
-import ru.astrainteractive.astraorders.core.economy.model.CurrencyId
 import java.util.Locale
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days

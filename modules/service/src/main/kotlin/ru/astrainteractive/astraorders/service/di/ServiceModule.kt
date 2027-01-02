@@ -3,6 +3,7 @@ package ru.astrainteractive.astraorders.service.di
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import ru.astrainteractive.astralibs.lifecycle.Lifecycle
+import ru.astrainteractive.astralibs.lifecycle.compositeLifecycle
 import ru.astrainteractive.astralibs.service.IntervalService
 import ru.astrainteractive.astraorders.core.di.CoreModule
 import ru.astrainteractive.astraorders.data.dao.order.di.OrderDataModule
@@ -75,22 +76,12 @@ class ServiceModule(
         ioScope = coreModule.ioScope
     )
 
-    val lifecycle: Lifecycle = Lifecycle.Lambda(
-        onEnable = {
-            coreModule.ioScope.launch { disputedOperationWarmUp.warmUp() }
-            orderEventListener.onEnable()
-            expiryService.onEnable()
-            digestService.onEnable()
-        },
-        onReload = {
-            expiryService.onReload()
-            digestService.onReload()
-        },
-        onDisable = {
-            digestService.onDisable()
-            expiryService.onDisable()
-            orderEventListener.onDisable()
-        }
+    val lifecycle: Lifecycle = compositeLifecycle(
+        Lifecycle.Lambda(onEnable = { coreModule.ioScope.launch { disputedOperationWarmUp.warmUp() } }),
+        orderEventListener,
+        expiryService,
+        digestService,
+        logger = JUtiltLogger("AstraOrders-ServiceModule")
     )
 
     companion object {
